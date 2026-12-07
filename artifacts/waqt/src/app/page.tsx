@@ -168,10 +168,14 @@ export default function LandingPage() {
                 <ArrowRight className="h-4 w-4 text-[var(--accent)] rtl:rotate-180" />
               </Link>
 
-              <span className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border border-[var(--border)] bg-[var(--bg-pill)] px-4 py-3 text-xs font-semibold text-[var(--text-muted)]">
-                <Smartphone className="h-3.5 w-3.5" />
-                <span>{t.apkBadge}</span>
-              </span>
+              <a
+                href="/downloads/waqt.apk"
+                download="waqt.apk"
+                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-card)] px-4 py-3 text-xs font-semibold text-[var(--text)] transition hover:border-[var(--accent)]"
+              >
+                <Smartphone className="h-3.5 w-3.5 text-[var(--accent)]" />
+                <span>Download Android APK</span>
+              </a>
             </div>
           </div>
 
