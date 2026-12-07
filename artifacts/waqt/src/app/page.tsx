@@ -37,10 +37,10 @@ export default function LandingPage() {
   const theme = store.theme;
   const isRtl = lang === "ar";
   const previewLabels = {
-    en: { takeover: "Takeover", download: "Download Android APK", mobilePrototype: "Open Mobile Prototype" },
-    id: { takeover: "Jeda Shalat", download: "Unduh APK Android", mobilePrototype: "Buka Prototipe Mobile" },
-    ms: { takeover: "Jeda Solat", download: "Muat Turun APK Android", mobilePrototype: "Buka Prototaip Mudah Alih" },
-    ar: { takeover: "وقفة للصلاة", download: "تنزيل تطبيق أندرويد", mobilePrototype: "افتح النموذج المحمول" },
+    en: { takeover: "Takeover", download: "Download Android APK", openMobileApp: "Open Mobile App" },
+    id: { takeover: "Jeda Shalat", download: "Unduh APK Android", openMobileApp: "Buka Aplikasi Mobile" },
+    ms: { takeover: "Jeda Solat", download: "Muat Turun APK Android", openMobileApp: "Buka Aplikasi Mudah Alih" },
+    ar: { takeover: "وقفة للصلاة", download: "تنزيل تطبيق أندرويد", openMobileApp: "افتح تطبيق الجوال" },
   }[lang];
 
   useEffect(() => {
@@ -120,13 +120,15 @@ export default function LandingPage() {
               )}
             </button>
 
-            <Link
-              href="/app"
+            <a
+              href="https://waqt-sanctuary.replit.app"
+              target="_blank"
+              rel="noopener noreferrer"
               className="hidden sm:inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-1.5 text-xs font-bold text-[var(--accent-text)] transition hover:opacity-90"
             >
-              <span>{t.launchApp}</span>
+              <span>{previewLabels.openMobileApp}</span>
               <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
-            </Link>
+            </a>
           </div>
         </div>
       </header>
@@ -151,44 +153,29 @@ export default function LandingPage() {
               {t.subcopy}
             </p>
 
-            <div className="mt-7 grid max-w-[470px] grid-cols-1 gap-3 sm:grid-cols-2">
-              <Link
-                href="/app"
-                className="btn-primary inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-bold text-[var(--accent-text)] transition hover:opacity-95"
-              >
-                <Lock className="h-4 w-4" />
-                <span>{lang === "en" ? "Launch waqt." : t.launchApp}</span>
-              </Link>
+            <div className="mt-7 grid max-w-[490px] grid-cols-1 gap-3 sm:grid-cols-2">
+                <a
+                  href="https://waqt-sanctuary.replit.app"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-primary inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-bold text-[var(--accent-text)] transition hover:opacity-95"
+                >
+                  <span>{previewLabels.openMobileApp}</span>
+                  <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+                </a>
 
-              <Link
-                href="/app?demo=ig"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-card)] px-5 py-3 text-sm font-semibold text-[var(--text)] transition hover:border-[var(--accent)]"
-              >
-                <span>{lang === "en" ? "Try Live IG Demo" : t.tryDemo}</span>
-                <ArrowRight className="h-4 w-4 text-[var(--accent)] rtl:rotate-180" />
-              </Link>
+                <a
+                  href="/downloads/waqt.apk"
+                  download="waqt.apk"
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-card)] px-5 py-3 text-sm font-semibold text-[var(--text)] transition hover:border-[var(--accent)]"
+                >
+                  <Smartphone className="h-4 w-4 text-[var(--accent)]" />
+                  <span>{previewLabels.download}</span>
+                </a>
+              </div>
             </div>
-            <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
-              <a
-                href="/downloads/waqt.apk"
-                download="waqt.apk"
-                className="inline-flex min-h-10 items-center gap-2 px-1 text-xs font-medium text-[var(--text-muted)] underline decoration-[var(--border-strong)] underline-offset-4 transition hover:text-[var(--text)]"
-              >
-                <Smartphone className="h-3.5 w-3.5 text-[var(--accent)]" />
-                <span>{previewLabels.download}</span>
-              </a>
-              <a
-                href="https://waqt-sanctuary.replit.app"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-10 items-center gap-1.5 px-1 text-xs font-medium text-[var(--text-muted)] underline decoration-[var(--border-strong)] underline-offset-4 transition hover:text-[var(--text)]"
-              >
-                <span>{previewLabels.mobilePrototype} ↗</span>
-              </a>
-            </div>
-          </div>
 
-          {/* Editorial Mini Phone Preview */}
+            {/* Editorial Mini Phone Preview */}
           <div className="mx-auto w-full max-w-[360px]">
             <div className="mb-3 grid grid-cols-2 gap-1 rounded-full border border-[var(--border)] bg-[var(--bg-card)] p-1">
               {(["takeover", "arc"] as const).map((mode) => (
@@ -255,13 +242,15 @@ export default function LandingPage() {
               </div>
 
               <div className="relative mt-4 grid gap-2">
-                <Link
-                  href="/app?demo=ig"
-                  className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--accent)] py-2.5 text-xs font-bold text-[var(--accent-text)]"
-                >
-                  <Lock className="h-3.5 w-3.5" />
-                  <span>{t.lockIn} (10m)</span>
-                </Link>
+                <a
+                        href="https://waqt-sanctuary.replit.app"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--accent)] py-2.5 text-xs font-bold text-[var(--accent-text)]"
+                      >
+                        <Lock className="h-3.5 w-3.5" />
+                        <span>{t.lockIn} (10m)</span>
+                      </a>
                 <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-card)] py-2.5 text-center text-xs font-medium text-[var(--text-muted)]">
                   {t.holdSnooze}
                 </div>
