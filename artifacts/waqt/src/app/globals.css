@@ -1,0 +1,148 @@
+@import "tailwindcss";
+
+:root,
+html[data-theme="dark"] {
+  --bg-canvas: #070709;
+  --bg-panel: #0f0f13;
+  --bg-phone: #0a0a0c;
+  --bg-card: #141418;
+  --bg-card-2: #1b1b21;
+  --bg-pill: rgba(255, 255, 255, 0.05);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text: #f5f4f0;
+  --text-muted: #9e9b93;
+  --text-dim: #8c8980;
+  --accent: #e8a85a;
+  --accent-soft: rgba(232, 168, 90, 0.14);
+  --accent-glow: rgba(232, 168, 90, 0.35);
+  --accent-text: #0a0a0c;
+  --success: #6fd19e;
+  --success-soft: rgba(111, 209, 158, 0.14);
+  --warn: #e8825a;
+  --warn-soft: rgba(232, 130, 90, 0.14);
+}
+
+html[data-theme="light"] {
+  --bg-canvas: #eae6de;
+  --bg-panel: #fbf9f5;
+  --bg-phone: #f6f4ef;
+  --bg-card: #ffffff;
+  --bg-card-2: #efece5;
+  --bg-pill: rgba(22, 22, 26, 0.045);
+  --border: rgba(22, 22, 26, 0.08);
+  --border-strong: rgba(22, 22, 26, 0.16);
+  --text: #16161a;
+  --text-muted: #5b5851;
+  --text-dim: #636058;
+  --accent: #a35812;
+  --accent-soft: rgba(163, 88, 18, 0.12);
+  --accent-glow: rgba(163, 88, 18, 0.25);
+  --accent-text: #ffffff;
+  --success: #1f7549;
+  --success-soft: rgba(31, 117, 73, 0.12);
+  --warn: #b6421f;
+  --warn-soft: rgba(182, 66, 31, 0.12);
+}
+
+@theme inline {
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-serif: var(--font-serif);
+  --font-arabic: var(--font-arabic);
+  --font-arabic-ui: var(--font-arabic-ui);
+}
+
+body {
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  transition: background-color 0.22s ease, color 0.22s ease;
+}
+
+[dir="rtl"] body,
+[dir="rtl"] {
+  font-family: var(--font-arabic-ui), var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.font-editorial {
+  font-family: var(--font-serif), Georgia, serif;
+}
+
+.font-arabic {
+  font-family: var(--font-arabic), "Traditional Arabic", serif;
+}
+
+.font-mono-num {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.ltr-num {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+}
+
+[dir="rtl"] .font-editorial {
+  font-family: var(--font-arabic), "Traditional Arabic", serif;
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(7px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+
+@keyframes breathe {
+  0%, 100% {
+    transform: scale(0.97);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.03);
+    opacity: 1;
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.22s ease forwards;
+}
+
+.animate-shake {
+  animation: shake 0.36s ease;
+}
+
+.animate-breathe {
+  animation: breathe 5s ease-in-out infinite;
+}

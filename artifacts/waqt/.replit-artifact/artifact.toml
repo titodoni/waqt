@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "waqt."
+description = "A private prayer-on-time focus app with prayer schedules, distraction blocking flows, mosque discovery, Qibla guidance, and personal prayer statistics."
+version = "1.0.0"
+id = "artifacts/waqt"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23424
+
+[services.development]
+run = "pnpm --filter @workspace/waqt run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/waqt", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/waqt/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23424"
+BASE_PATH = "/"
