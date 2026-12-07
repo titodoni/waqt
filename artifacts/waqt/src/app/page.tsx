@@ -37,10 +37,10 @@ export default function LandingPage() {
   const theme = store.theme;
   const isRtl = lang === "ar";
   const previewLabels = {
-    en: { takeover: "Takeover", download: "Download Android APK" },
-    id: { takeover: "Jeda Shalat", download: "Unduh APK Android" },
-    ms: { takeover: "Jeda Solat", download: "Muat Turun APK Android" },
-    ar: { takeover: "وقفة للصلاة", download: "تنزيل تطبيق أندرويد" },
+    en: { takeover: "Takeover", download: "Download Android APK", mobilePrototype: "Open Mobile Prototype" },
+    id: { takeover: "Jeda Shalat", download: "Unduh APK Android", mobilePrototype: "Buka Prototipe Mobile" },
+    ms: { takeover: "Jeda Solat", download: "Muat Turun APK Android", mobilePrototype: "Buka Prototaip Mudah Alih" },
+    ar: { takeover: "وقفة للصلاة", download: "تنزيل تطبيق أندرويد", mobilePrototype: "افتح النموذج المحمول" },
   }[lang];
 
   useEffect(() => {
@@ -168,7 +168,7 @@ export default function LandingPage() {
                 <ArrowRight className="h-4 w-4 text-[var(--accent)] rtl:rotate-180" />
               </Link>
             </div>
-            <div className="mt-3">
+            <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
               <a
                 href="/downloads/waqt.apk"
                 download="waqt.apk"
@@ -176,6 +176,14 @@ export default function LandingPage() {
               >
                 <Smartphone className="h-3.5 w-3.5 text-[var(--accent)]" />
                 <span>{previewLabels.download}</span>
+              </a>
+              <a
+                href="https://waqt-sanctuary.replit.app"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-10 items-center gap-1.5 px-1 text-xs font-medium text-[var(--text-muted)] underline decoration-[var(--border-strong)] underline-offset-4 transition hover:text-[var(--text)]"
+              >
+                <span>{previewLabels.mobilePrototype} ↗</span>
               </a>
             </div>
           </div>
