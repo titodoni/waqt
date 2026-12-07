@@ -372,6 +372,7 @@ export function YouTab({
               key={code}
               type="button"
               data-testid={`button-lang-${code}`}
+              aria-pressed={lang === code}
               onClick={() => onSetLang(code)}
               className={`min-h-10 rounded-lg py-1.5 font-mono-num text-xs font-semibold uppercase transition ${
                 lang === code
@@ -385,7 +386,7 @@ export function YouTab({
         </div>
       </div>
 
-      {/* Invite a friend (App link only — Anti-Riyaa) */}
+      {/* Share the app link */}
       <div className="flex items-center justify-between gap-2.5 rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-3.5">
         <div className="min-w-0">
           <div className="text-xs font-bold">{t.inviteTitle}</div>

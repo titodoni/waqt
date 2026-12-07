@@ -129,7 +129,8 @@ export function KhushuOverlay({
   }
 
   return (
-    <div className="no-scrollbar absolute inset-0 z-30 flex flex-col overflow-y-auto bg-[var(--bg-phone)] px-5 pb-6 pt-4 md:pt-12 animate-fade-up">
+    <div className="absolute inset-0 z-30 flex flex-col overflow-hidden bg-[var(--bg-phone)] px-5 pb-3 pt-3 md:pt-10 animate-fade-up">
+      <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto">
       {/* Header */}
       <div className="flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-glow)] bg-[var(--accent-soft)] px-2.5 py-1 font-mono-num text-[10px] font-semibold text-[var(--accent)]">
@@ -142,7 +143,7 @@ export function KhushuOverlay({
       </div>
 
       {/* Mode Switch */}
-      <div className="mt-3 text-center">
+      <div className="mt-2 text-center">
         <div className="font-mono-num text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
           {prayerName} · {t.lockedInSub}
         </div>
@@ -178,7 +179,7 @@ export function KhushuOverlay({
         {/* Central Ring */}
         {viewMode === "timer" ? (
           <div
-            className="relative mx-auto my-3 flex h-[196px] w-[196px] items-center justify-center"
+            className="relative mx-auto my-2 flex h-[156px] w-[156px] items-center justify-center"
             dir="ltr"
           >
             <div className="absolute inset-0 rounded-full border border-[var(--border-strong)] animate-breathe" />
@@ -277,20 +278,20 @@ export function KhushuOverlay({
       </div>
 
       {/* Curated Khushu Verse / Hadith */}
-      <div className="mt-1 rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-3.5">
+      <div className="mt-1 rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-3">
         <p
           dir="rtl"
           lang="ar"
-          className="font-arabic text-right text-lg leading-[1.9]"
+          className="font-arabic text-right text-base leading-[1.7]"
         >
           {verse.ar}
         </p>
         {lang !== "ar" && (
-          <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
+          <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-muted)]">
             {verse.tr[lang]}
           </p>
         )}
-        <div className="mt-2 flex items-center justify-between font-mono-num text-[10px] text-[var(--accent)]">
+        <div className="mt-1 flex items-center justify-between font-mono-num text-[10px] text-[var(--accent)]">
           <span>{verse.cite}</span>
           <button
             type="button"
@@ -307,10 +308,12 @@ export function KhushuOverlay({
           <strong>{t.leaveWarningTitle}</strong> {t.leaveWarningBody}
         </div>
       )}
+      </div>
 
-      <div className="mt-auto flex flex-col gap-2 pt-3">
+      <div className="flex shrink-0 flex-col gap-1 bg-[var(--bg-phone)] pt-2">
         <button
           type="button"
+          data-testid="button-khushu-checkin"
           onClick={onFinishToCheckin}
           className="min-h-12 w-full rounded-2xl bg-[var(--accent)] py-3.5 text-sm font-bold text-[var(--accent-text)]"
         >

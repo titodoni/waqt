@@ -93,6 +93,8 @@ export default function LandingPage() {
                 <button
                   key={code}
                   type="button"
+                  data-testid={`button-landing-lang-${code}`}
+                  aria-pressed={lang === code}
                   onClick={() => updateLang(code)}
                   className={`min-h-9 rounded-full px-2.5 py-1 font-mono-num text-[11px] font-semibold uppercase transition ${
                     lang === code
@@ -141,7 +143,6 @@ export default function LandingPage() {
             <path d="M0 310H760" stroke="var(--border-strong)"/>
           </svg>
           <div className="relative">
-            <p className="mb-5 font-mono-num text-[10px] uppercase tracking-[.24em] text-[var(--accent)]">{t.antiRiyaaPill}</p>
             <h1 className="font-editorial max-w-xl text-6xl leading-[.98] tracking-tight sm:text-7xl">
               {lang === "en" ? <><span className="block">Stop the scroll.</span><span className="block italic text-[var(--accent)]">Make the prayer.</span></> : t.tagline}
             </h1>

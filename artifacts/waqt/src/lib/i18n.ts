@@ -123,7 +123,6 @@ export interface Dictionary {
   launchApp: string;
   tryDemo: string;
   apkBadge: string;
-  antiRiyaaPill: string;
   buildathonPill: string;
   // Landing Sunnah Section
   sunnahEyebrow: string;
@@ -333,11 +332,10 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     navYou: "You",
     tagline: "Stop the scroll. Make the prayer.",
     subcopy:
-      "A calm distraction-breaker built around the 5 daily prayers. Strictly private between you and Allah — zero leaderboards, zero noise.",
+      "A calm distraction-breaker built around the 5 daily prayers.",
     launchApp: "Launch Live Web App",
     tryDemo: "Try IG Interruption Demo",
     apkBadge: "Android APK (Phase 2)",
-    antiRiyaaPill: "Anti-Riyaa · Private Only",
     buildathonPill: "Ramadan Global Buildathon 2026",
     sunnahEyebrow: "Grounded in Sunnah · Zero Guilt",
     sunnahHeading: "Private Consistency Guide",
@@ -412,12 +410,12 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     nearbyListHint: "list",
     walkMin: (m) => `${m} min walk`,
     statsTitle: "Your Sanctuary",
-    statsEyebrow: "Private Muhasabah",
+    statsEyebrow: "Prayer history",
     privateLbl: "Private",
     onTimeSub: "ON TIME",
     streakLine: (d) => `${d}-day on-time streak`,
     firstCallLine: (pct) => `${pct}% in Jama'ah`,
-    consistencyIndexLine: (pts) => `Private Muhasabah Index: ${pts}`,
+    consistencyIndexLine: (pts) => `Consistency index: ${pts}`,
     prayerStrengthTitle: "Prayer Strength (This Month)",
     anchorLabel: (p, pct) => `Anchor: ${p} ${pct}%`,
     reclaimed: "Reclaimed",
@@ -513,7 +511,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     cardinalW: "W",
     checkInTag: "2-Tap Log",
     didYouPray: (name) => `Did you pray ${name}?`,
-    privateReflectionSub: "Private reflection — only for your own growth.",
+    privateReflectionSub: "Record how you prayed.",
     notYetSnooze: "Not yet · Snooze +5m",
     formatLabel: "1. Format (Sahih al-Bukhari 645)",
     soloLabel: "Solo",
@@ -531,7 +529,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     multJamaahLine: "Jama'ah Multiplier",
     multSoloLine: "Solo (Standard)",
     nightGuardLine: "Night Guard Bonus (Fajr/Isha Jama'ah)",
-    focusTotalLine: "Private Muhasabah Score",
+    focusTotalLine: "Consistency score",
     logPrayer: "Log Prayer",
     lanternLit: "Lantern lit.",
     checkinUpdated: "Check-in updated",
@@ -539,7 +537,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     viewStatsBtn: "View Your Sanctuary",
     backToNowBtn: "Back to Now",
     privateNote:
-      "Only Allah weighs true reward and sincerity. This record stays strictly private on your device.",
+      "Your prayer history is saved on this device.",
     mosqueSheetTitle: "Nearby mosques",
     osmLive: "OpenStreetMap Live",
     cachedPreview: "Local Cached Preview",
@@ -554,9 +552,9 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     landingPillar1Title: "Break the Scroll",
     landingPillar1Body:
       "When the Adhan window opens, Waqt interrupts doomscrolling with a calm full-screen decision and a 5-second hold-to-snooze friction.",
-    landingPillar2Title: "Protected Ikhlas",
+    landingPillar2Title: "On-device History",
     landingPillar2Body:
-      "Secular apps turn habits into public clout. Waqt removes squads and score-sharing so worship stays private between you and Allah.",
+      "Your prayer history stays on your device. Review it, export a copy, or reset it in Preferences.",
     landingPillar3Title: "Built with Islamic Nuance",
     landingPillar3Body:
       "Brother & Sister Sunnah scoring, Rest/Excused Mode, Friday Jumu'ah focus, 500m mosques, Qibla compass, and 4 languages with Arabic RTL.",
@@ -577,11 +575,10 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     navYou: "Profil",
     tagline: "Hentikan scroll. Tegakkan shalat.",
     subcopy:
-      "Pemutus distraksi yang tenang untuk menjaga 5 waktu shalat. Sepenuhnya privat antara dirimu dan Allah — tanpa papan peringkat.",
+      "Pemutus distraksi yang tenang untuk menjaga 5 waktu shalat.",
     launchApp: "Buka Aplikasi Web",
     tryDemo: "Coba Simulasi Interupsi IG",
     apkBadge: "APK Android (Tahap 2)",
-    antiRiyaaPill: "Anti-Riya · Privat",
     buildathonPill: "Ramadan Global Buildathon 2026",
     sunnahEyebrow: "Berlandaskan Sunnah · Tanpa Rasa Bersalah",
     sunnahHeading: "Panduan Konsistensi Pribadi",
@@ -757,7 +754,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     cardinalW: "B",
     checkInTag: "Catat 2 Ketuk",
     didYouPray: (name) => `Sudah shalat ${name}?`,
-    privateReflectionSub: "Catatan pribadi — hanya untuk muhasabah dirimu.",
+    privateReflectionSub: "Catat bagaimana kamu shalat.",
     notYetSnooze: "Belum · Tunda +5 mnt",
     formatLabel: "1. Cara Shalat (Sahih al-Bukhari 645)",
     soloLabel: "Sendiri",
@@ -783,7 +780,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     viewStatsBtn: "Lihat Ruang Tenangmu",
     backToNowBtn: "Kembali ke Sekarang",
     privateNote:
-      "Hanya Allah yang menilai pahala dan keikhlasan. Catatan ini tersimpan privat di perangkatmu.",
+      "Riwayat shalatmu tersimpan di perangkat ini.",
     mosqueSheetTitle: "Masjid & Musholla terdekat",
     osmLive: "OpenStreetMap Langsung",
     cachedPreview: "Pratinjau Lokal Jakarta",
@@ -798,9 +795,9 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     landingPillar1Title: "Putus Rantai Scroll",
     landingPillar1Body:
       "Saat adzan masuk, Waqt menghentikan doomscrolling dengan layar penuh yang tenang dan tombol tahan 5 detik untuk menunda.",
-    landingPillar2Title: "Menjaga Keikhlasan",
+    landingPillar2Title: "Riwayat di Perangkat",
     landingPillar2Body:
-      "Tanpa pamer skor atau leaderboard. Ibadah adalah urusan pribadi antara dirimu dan Allah.",
+      "Riwayat shalatmu tersimpan di perangkatmu. Lihat, ekspor salinan, atau hapus melalui Preferensi.",
     landingPillar3Title: "Fikih & Konteks Nyata",
     landingPillar3Body:
       "Nuansa hitungan Ikhwan & Akhwat, Mode Udzur, mode Jumat otomatis, masjid/musholla 500m, kompas kiblat, dan 4 bahasa termasuk Arab RTL.",
@@ -821,11 +818,10 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     navYou: "Profil",
     tagline: "Hentikan tatalan. Dirikan solat.",
     subcopy:
-      "Pemutus gangguan yang tenang untuk menjaga 5 waktu solat. Sepenuhnya peribadi antara anda dan Allah — tiada papan pendahulu.",
+      "Pemutus gangguan yang tenang untuk menjaga 5 waktu solat.",
     launchApp: "Buka Aplikasi Web",
     tryDemo: "Cuba Simulasi Gangguan IG",
     apkBadge: "APK Android (Fasa 2)",
-    antiRiyaaPill: "Anti-Riya · Peribadi",
     buildathonPill: "Ramadan Global Buildathon 2026",
     sunnahEyebrow: "Berpandukan Sunnah · Tanpa Rasa Bersalah",
     sunnahHeading: "Panduan Konsistensi Peribadi",
@@ -1001,7 +997,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     cardinalW: "B",
     checkInTag: "Rekod 2 Tekan",
     didYouPray: (name) => `Sudah solat ${name}?`,
-    privateReflectionSub: "Refleksi peribadi — hanya untuk muhasabah diri.",
+    privateReflectionSub: "Catat cara anda bersolat.",
     notYetSnooze: "Belum · Tangguh +5m",
     formatLabel: "1. Cara Solat (Sahih al-Bukhari 645)",
     soloLabel: "Sendirian",
@@ -1027,7 +1023,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     viewStatsBtn: "Lihat Ruang Tenangmu",
     backToNowBtn: "Kembali ke Sekarang",
     privateNote:
-      "Hanya Allah yang menilai keikhlasan dan ganjaran. Rekod ini kekal peribadi pada peranti anda.",
+      "Rekod solat anda disimpan pada peranti ini.",
     mosqueSheetTitle: "Masjid & Surau berdekatan",
     osmLive: "OpenStreetMap Langsung",
     cachedPreview: "Pratonton Tempatan Jakarta",
@@ -1042,9 +1038,9 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     landingPillar1Title: "Hentikan Tatalan",
     landingPillar1Body:
       "Apabila waktu solat tiba, Waqt menghentikan tatalan dengan skrin tenang dan geseran tekan 5 saat untuk tangguh.",
-    landingPillar2Title: "Lindungi Keikhlasan",
+    landingPillar2Title: "Rekod pada Peranti",
     landingPillar2Body:
-      "Tiada kongsi skor atau perbandingan sosial. Ibadah kekal rahsia antara anda dan Allah.",
+      "Rekod solat anda disimpan pada peranti anda. Lihat, eksport salinan atau padam melalui Tetapan.",
     landingPillar3Title: "Reka Bentuk Mesra Sunnah",
     landingPillar3Body:
       "Kiraan Muslimin & Muslimat, Mod Uzur, mod Jumaat automatik, masjid/surau 500m, kompas kiblat, dan 4 bahasa.",
@@ -1065,11 +1061,10 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     navYou: "حسابي",
     tagline: "أوقف التصفح. أقم الصلاة.",
     subcopy:
-      "تطبيق هادئ يقطع التشتت عند دخول وقت الصلاة. خصوصية تامة بينك وبين الله — بلا مفاخرة ولا قوائم متصدرين.",
+      "تطبيق هادئ يقلل التشتت ويساعدك على أداء الصلوات الخمس في وقتها.",
     launchApp: "افتح تطبيق الويب",
     tryDemo: "جرّب محاكاة التذكير",
     apkBadge: "تطبيق أندرويد (المرحلة ٢)",
-    antiRiyaaPill: "بلا رياء · خصوصية تامة",
     buildathonPill: "هاكاثون رمضان العالمي ٢٠٢٦",
     sunnahEyebrow: "مبني على السنة · بلا لوم",
     sunnahHeading: "مؤشر المحاسبة الخاص",
@@ -1241,7 +1236,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     cardinalW: "غ",
     checkInTag: "تسجيل سريع",
     didYouPray: (name) => `هل صليت ${name}؟`,
-    privateReflectionSub: "متابعة خاصة بك وحدك.",
+    privateReflectionSub: "سجّل كيف صلّيت.",
     notYetSnooze: "ليس بعد · تأجيل ٥ د",
     formatLabel: "١. الصفة (صحيح البخاري ٦٤٥)",
     soloLabel: "منفرداً",
@@ -1267,7 +1262,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     viewStatsBtn: "عرض محرابك",
     backToNowBtn: "العودة إلى الآن",
     privateNote:
-      "الله وحده يعلم الإخلاص ويزن الأجر. هذا السجل يبقى محفوظاً بخصوصية تامة على جهازك.",
+      "سجل صلاتك محفوظ على هذا الجهاز.",
     mosqueSheetTitle: "أقرب المساجد إليك",
     osmLive: "بيانات الخريطة الحية",
     cachedPreview: "معاينة محلية",
@@ -1281,9 +1276,9 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     landingPillar1Title: "كسر حلقة التصفح",
     landingPillar1Body:
       "عند دخول الوقت، يقطع وقت التصفح بشاشة كاملة هادئة مع زر ضغط مطوّل لخمس ثوانٍ قبل التأجيل.",
-    landingPillar2Title: "حماية الإخلاص",
+    landingPillar2Title: "سجل على جهازك",
     landingPillar2Body:
-      "لا مشاركة للأرقام ولا منافسة على الطاعات. عبادتك تبقى سراً بينك وبين الله.",
+      "سجل صلاتك محفوظ على جهازك. يمكنك مراجعته أو تصدير نسخة أو حذفه من التفضيلات.",
     landingPillar3Title: "تفاصيل تراعي الفقه",
     landingPillar3Body:
       "احتساب يراعي الرجال والنساء، وضع العذر، وضع الجمعة، مساجد ٥٠٠م، بوصلة القبلة، و٤ لغات.",

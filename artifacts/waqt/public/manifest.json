@@ -1,7 +1,7 @@
 {
   "name": "waqt. — Stop the scroll. Make the prayer.",
   "short_name": "waqt.",
-  "description": "A private, anti-riyaa prayer-on-time distraction blocker for Ramadan and everyday focus.",
+  "description": "Prayer times, a pause from scrolling, and a focused prayer timer. Save your prayer history on your device.",
   "start_url": "/app",
   "display": "standalone",
   "background_color": "#080706",
