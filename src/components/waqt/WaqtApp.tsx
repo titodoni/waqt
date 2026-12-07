@@ -26,6 +26,13 @@ import {
   subscribeWaqtState,
   WaqtPersistedState,
 } from "@/lib/storage";
+import {
+  getMosqueApiUrl,
+  getPrayerApiUrl,
+  isNativeAndroid,
+  normalizePrayerApiResponse,
+  WaqtGuard,
+} from "@/lib/native";
 import { CheckinOverlay } from "./CheckinOverlay";
 import { IgSimulator } from "./IgSimulator";
 import { KhushuOverlay } from "./KhushuOverlay";
@@ -124,18 +131,16 @@ export function WaqtApp({ initialDemo }: { initialDemo: boolean }) {
     const controller = new AbortController();
     async function fetchPrayers() {
       try {
-        const res = await fetch(
-          `/api/prayers?lat=${appState.lat}&lng=${appState.lng}&method=${appState.calcMethod}`,
-          { signal: controller.signal }
+        const url = getPrayerApiUrl(
+          appState.lat,
+          appState.lng,
+          appState.calcMethod
         );
+        const res = await fetch(url, { signal: controller.signal });
         if (!res.ok) return;
-        const data = (await res.json()) as {
-          timezone?: string;
-          hijriDay?: number;
-          hijriLabel?: string;
-          schedule?: PrayerScheduleItem[];
-        };
-        if (data.schedule && data.schedule.length === 5) {
+        const json = (await res.json()) as unknown;
+        const data = normalizePrayerApiResponse(json);
+        if (data.schedule.length === 5) {
           setSchedule(data.schedule);
         }
         if (data.timezone) setTimezone(data.timezone);
@@ -149,6 +154,55 @@ export function WaqtApp({ initialDemo }: { initialDemo: boolean }) {
     return () => controller.abort();
   }, [appState.lat, appState.lng, appState.calcMethod]);
 
+  // Sync state to Android native WaqtGuard plugin
+  useEffect(() => {
+    if (!isNativeAndroid()) return;
+    WaqtGuard.syncState({
+      restMode: appState.restMode,
+      blockedApps: appState.blockedApps,
+      scheduleJson: JSON.stringify(schedule),
+      theme: appState.theme,
+      lang: appState.lang,
+    }).catch(() => {});
+  }, [
+    appState.restMode,
+    appState.blockedApps,
+    appState.theme,
+    appState.lang,
+    schedule,
+  ]);
+
+  // Reconcile native Android snooze / completion updates back into localStorage
+  useEffect(() => {
+    if (!isNativeAndroid()) return;
+    const syncBack = async () => {
+      try {
+        const pending = await WaqtGuard.consumePendingUpdates();
+        if (
+          pending.snoozeCountDelta > 0 ||
+          pending.reclaimedMinutesDelta > 0 ||
+          pending.snoozeUntilMs
+        ) {
+          updateState((prev) => ({
+            ...prev,
+            snoozeCount: prev.snoozeCount + pending.snoozeCountDelta,
+            snoozeUntilMs: pending.snoozeUntilMs ?? prev.snoozeUntilMs,
+            reclaimedMinutes:
+              prev.reclaimedMinutes + pending.reclaimedMinutesDelta,
+          }));
+        }
+      } catch {
+        // Ignore bridge errors.
+      }
+    };
+    syncBack();
+    const onVis = () => {
+      if (document.visibilityState === "visible") syncBack();
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, [updateState]);
+
   // Fetch nearby mosques when sheet is opened or radius/coords change
   useEffect(() => {
     if (!mosquesOpen && mosques.length > 0) return;
@@ -156,10 +210,8 @@ export function WaqtApp({ initialDemo }: { initialDemo: boolean }) {
     async function fetchMosques() {
       setMosquesLoading(true);
       try {
-        const res = await fetch(
-          `/api/mosques?lat=${appState.lat}&lng=${appState.lng}&radius=${mosqueRadius}`,
-          { signal: controller.signal }
-        );
+        const url = getMosqueApiUrl(appState.lat, appState.lng, mosqueRadius);
+        const res = await fetch(url, { signal: controller.signal });
         if (!res.ok) return;
         const data = (await res.json()) as {
           source?: string;

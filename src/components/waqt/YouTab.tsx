@@ -1,8 +1,14 @@
 "use client";
 
-import { Globe, MapPin, Moon, Share2, ShieldCheck, Sun } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Globe, MapPin, Moon, Share2, ShieldCheck, Smartphone, Sun } from "lucide-react";
 import { DICTIONARY, Locale } from "@/lib/i18n";
 import { CALC_METHODS, GenderMode } from "@/lib/islamic";
+import {
+  isNativeAndroid,
+  WaqtGuard,
+  WaqtGuardPermissions,
+} from "@/lib/native";
 import { ThemeMode } from "@/lib/storage";
 
 interface YouTabProps {
@@ -45,6 +51,28 @@ export function YouTab({
   onInviteFriend,
 }: YouTabProps) {
   const t = DICTIONARY[lang];
+  const nativeAndroid = isNativeAndroid();
+  const [perms, setPerms] = useState<WaqtGuardPermissions>({
+    overlay: false,
+    accessibility: false,
+    batteryIgnored: false,
+    demoForceWindow: false,
+  });
+
+  useEffect(() => {
+    if (!nativeAndroid) return;
+    const refresh = () => {
+      WaqtGuard.getPermissions()
+        .then(setPerms)
+        .catch(() => {});
+    };
+    refresh();
+    const onVis = () => {
+      if (document.visibilityState === "visible") refresh();
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, [nativeAndroid]);
 
   return (
     <div className="flex flex-col gap-3 p-4 pb-6 animate-fade-up">
@@ -225,6 +253,95 @@ export function YouTab({
           })}
         </div>
       </div>
+
+      {/* Android Native Blocker Guard (visible inside Capacitor Android APK) */}
+      {nativeAndroid && (
+        <div className="rounded-2xl border border-[var(--accent-glow)] bg-[var(--bg-card)] p-3.5">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 font-mono-num text-[10px] uppercase tracking-wider text-[var(--accent)]">
+              <Smartphone className="h-3.5 w-3.5" />
+              <span>Android App Blocker</span>
+            </span>
+            <span className="font-mono-num text-[10px] text-[var(--text-muted)]">
+              {perms.overlay && perms.accessibility ? "Ready" : "Setup needed"}
+            </span>
+          </div>
+
+          <p className="text-[11px] leading-relaxed text-[var(--text-muted)]">
+            Zero-Content Privacy: Waqt checks only which app opens (never DMs or screen text). On Android 14+, tap App Info → ⋮ → Allow restricted settings first.
+          </p>
+
+          <div className="mt-2.5 grid grid-cols-2 gap-1.5">
+            <button
+              type="button"
+              onClick={() => WaqtGuard.openAppInfo().catch(() => {})}
+              className="min-h-10 rounded-xl border border-[var(--border)] bg-[var(--bg-phone)] px-2.5 py-2 text-[11px] font-semibold"
+            >
+              1. App Info (⋮)
+            </button>
+            <button
+              type="button"
+              onClick={() => WaqtGuard.openOverlaySettings().catch(() => {})}
+              className={`min-h-10 rounded-xl border px-2.5 py-2 text-[11px] font-semibold ${
+                perms.overlay
+                  ? "border-[var(--success)]/40 bg-[var(--success-soft)] text-[var(--success)]"
+                  : "border-[var(--border)] bg-[var(--bg-phone)]"
+              }`}
+            >
+              2. Overlay {perms.overlay ? "✓" : ""}
+            </button>
+            <button
+              type="button"
+              onClick={() => WaqtGuard.openAccessibilitySettings().catch(() => {})}
+              className={`min-h-10 rounded-xl border px-2.5 py-2 text-[11px] font-semibold ${
+                perms.accessibility
+                  ? "border-[var(--success)]/40 bg-[var(--success-soft)] text-[var(--success)]"
+                  : "border-[var(--border)] bg-[var(--bg-phone)]"
+              }`}
+            >
+              3. Waqt Guard {perms.accessibility ? "✓" : ""}
+            </button>
+            <button
+              type="button"
+              onClick={() => WaqtGuard.openBatterySettings().catch(() => {})}
+              className={`min-h-10 rounded-xl border px-2.5 py-2 text-[11px] font-semibold ${
+                perms.batteryIgnored
+                  ? "border-[var(--success)]/40 bg-[var(--success-soft)] text-[var(--success)]"
+                  : "border-[var(--border)] bg-[var(--bg-phone)]"
+              }`}
+            >
+              4. Battery {perms.batteryIgnored ? "✓" : ""}
+            </button>
+          </div>
+
+          <div className="mt-2.5 flex items-center justify-between border-t border-[var(--border)] pt-2.5">
+            <div>
+              <div className="text-xs font-semibold">Demo Mode: Force Window</div>
+              <div className="text-[10.5px] text-[var(--text-muted)]">
+                Block IG/TikTok right now for demo video
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                const next = !perms.demoForceWindow;
+                WaqtGuard.setDemoForceWindow({ enabled: next })
+                  .then((res) =>
+                    setPerms((p) => ({ ...p, demoForceWindow: res.enabled }))
+                  )
+                  .catch(() => {});
+              }}
+              className={`min-h-9 rounded-full border px-3 py-1 text-[11px] font-semibold ${
+                perms.demoForceWindow
+                  ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text)]"
+                  : "border-[var(--border)] bg-[var(--bg-pill)] text-[var(--text-muted)]"
+              }`}
+            >
+              {perms.demoForceWindow ? "On" : "Off"}
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* GPS Refresh */}
       <div className="flex items-center justify-between gap-2 rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-3.5">

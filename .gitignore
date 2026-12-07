@@ -16,6 +16,10 @@
 # next.js
 /.next/
 /out/
+/.cap-tmp-api/
+
+# capacitor android build tree (compiled APK is served from /public/downloads/waqt.apk)
+/android/
 
 # production
 /build

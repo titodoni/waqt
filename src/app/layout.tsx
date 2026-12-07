@@ -45,7 +45,12 @@ export const metadata: Metadata = {
     "A private, anti-riyaa prayer-on-time distraction blocker. Break doomscrolling when the Adhan calls, lock in with Khushu, and track your consistency privately.",
   manifest: "/manifest.json",
   icons: {
-    icon: "/icon.svg",
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
 };
 

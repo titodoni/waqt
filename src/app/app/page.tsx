@@ -1,20 +1,15 @@
+"use client";
+
 import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import { WaqtApp } from "@/components/waqt/WaqtApp";
 
-async function AppLoader({
-  searchParams,
-}: {
-  searchParams: Promise<{ demo?: string }>;
-}) {
-  const params = await searchParams;
-  return <WaqtApp initialDemo={params.demo === "ig"} />;
+function AppLoader() {
+  const searchParams = useSearchParams();
+  return <WaqtApp initialDemo={searchParams.get("demo") === "ig"} />;
 }
 
-export default function AppPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ demo?: string }>;
-}) {
+export default function AppPage() {
   return (
     <Suspense
       fallback={
@@ -23,7 +18,7 @@ export default function AppPage({
         </div>
       }
     >
-      <AppLoader searchParams={searchParams} />
+      <AppLoader />
     </Suspense>
   );
 }
