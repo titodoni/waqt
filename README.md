@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# waqt. — Stop the scroll. Make the prayer.
 
-## Getting Started
+Built for the **Ramadan Global Buildathon 2026** (Productivity Track).
 
-First, run the development server:
+**waqt.** is a calm, private, anti-riyaa prayer-on-time distraction blocker. When the Adhan window opens, it interrupts doomscrolling with a full-screen decision, 5-second hold-to-snooze friction, Khushu countdown + Qibla compass, nearby 500m/1km mosques, and strictly private self-reflection (*Muhasabah*).
 
+## Judge Access (Zero Friction)
+- **Sign-in:** **No sign-in needed.** Open `/` for the landing page or `/app` directly (or `/app?demo=ig` to jump straight into the simulated Instagram scroll interruption).
+- Works in any private/incognito window on mobile or desktop.
+
+## Deploy on Replit (Recommended)
+1. Push the `web/` folder (or repo) to GitHub.
+2. In **Replit**, click **Create Repl → Import from GitHub**.
+3. If importing the monorepo, set the working directory to `web` (or import `web/` directly as its own repo).
+4. Replit uses `.replit` (`npm run build` and `npm run start -- -H 0.0.0.0 -p 3000`) — click **Deploy** (Autoscale / Cloud Run) to publish your live `*.replit.app` URL.
+
+## Local Development
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
+Open `http://127.0.0.1:3000`.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Accessibility Notes
+- **Phone & Desktop:** Mobile-first `390px` shell that scales cleanly on mobile viewports and desktop browsers.
+- **Keyboard:** Full Tab navigation with `:focus-visible` high-contrast outlines, `Space`/`Enter` press-and-hold support on the 5-second snooze button, `Escape` to dismiss modal sheets, and `aria-current` / `aria-live="polite"` status updates.
+- **Readable Text:** Obsidian Dark and Warm Alabaster Light themes, `tabular-nums` timers, and generous `Amiri` Arabic typography (`line-height: 1.9`).
+- **Languages:** English (`en`), Indonesian (`id`), Malay (`ms`), and Arabic (`ar` with automatic `dir="rtl"` mirroring).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Tools, Data & Credits
+- **Framework:** Next.js (App Router), React, TypeScript, Tailwind CSS, Lucide Icons.
+- **Prayer Times:** [Aladhan API](https://aladhan.com/prayer-times-api) via `/api/prayers` (with local Jakarta fallback).
+- **Nearby Mosques:** [OpenStreetMap Overpass API](https://overpass-api.de/) via cached `/api/mosques` (500m / 1km radius with fallback).
+- **Hosting & Build:** Replit, Antigravity.

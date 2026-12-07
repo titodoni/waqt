@@ -1,0 +1,268 @@
+"use client";
+
+import { Globe, MapPin, Moon, Share2, ShieldCheck, Sun } from "lucide-react";
+import { DICTIONARY, Locale } from "@/lib/i18n";
+import { CALC_METHODS, GenderMode } from "@/lib/islamic";
+import { ThemeMode } from "@/lib/storage";
+
+interface YouTabProps {
+  lang: Locale;
+  theme: ThemeMode;
+  gender: GenderMode;
+  calcMethod: number;
+  fridayPreview: boolean;
+  restMode: boolean;
+  blockedApps: string[];
+  cityLabel: string;
+  onSetLang: (lang: Locale) => void;
+  onToggleTheme: () => void;
+  onSetGender: (g: GenderMode) => void;
+  onSetCalcMethod: (method: number) => void;
+  onToggleFridayPreview: () => void;
+  onToggleRestMode: () => void;
+  onToggleBlockedApp: (app: string) => void;
+  onRefreshGps: () => void;
+  onInviteFriend: () => void;
+}
+
+export function YouTab({
+  lang,
+  theme,
+  gender,
+  calcMethod,
+  fridayPreview,
+  restMode,
+  blockedApps,
+  cityLabel,
+  onSetLang,
+  onToggleTheme,
+  onSetGender,
+  onSetCalcMethod,
+  onToggleFridayPreview,
+  onToggleRestMode,
+  onToggleBlockedApp,
+  onRefreshGps,
+  onInviteFriend,
+}: YouTabProps) {
+  const t = DICTIONARY[lang];
+
+  return (
+    <div className="flex flex-col gap-3 p-4 pb-6 animate-fade-up">
+      {/* Header */}
+      <div className="flex items-center justify-between gap-2">
+        <div>
+          <div className="font-mono-num text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+            {t.youEyebrow}
+          </div>
+          <h2 className="font-editorial mt-0.5 text-3xl leading-[1.15]">
+            {t.youProfileName}
+          </h2>
+        </div>
+        <button
+          type="button"
+          onClick={onToggleTheme}
+          aria-label="Toggle theme"
+          className="flex min-h-11 min-w-11 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg-card)] text-[var(--text-muted)]"
+        >
+          {theme === "dark" ? (
+            <Sun className="h-4 w-4" />
+          ) : (
+            <Moon className="h-4 w-4" />
+          )}
+        </button>
+      </div>
+
+      {/* Language */}
+      <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-3.5">
+        <div className="mb-2 flex items-center gap-1.5">
+          <Globe className="h-3.5 w-3.5 text-[var(--accent)]" />
+          <span className="font-mono-num text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+            {t.youLang}
+          </span>
+        </div>
+        <div className="grid grid-cols-4 gap-1 rounded-xl border border-[var(--border)] bg-[var(--bg-pill)] p-1">
+          {(["en", "id", "ms", "ar"] as Locale[]).map((code) => (
+            <button
+              key={code}
+              type="button"
+              onClick={() => onSetLang(code)}
+              className={`min-h-10 rounded-lg py-1.5 font-mono-num text-xs font-semibold uppercase transition ${
+                lang === code
+                  ? "border border-[var(--border)] bg-[var(--bg-card)] text-[var(--text)] shadow-sm"
+                  : "text-[var(--text-muted)]"
+              }`}
+            >
+              {code}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Profile Mode */}
+      <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-3.5">
+        <div className="mb-2 font-mono-num text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+          {t.youScoring}
+        </div>
+        <div className="grid grid-cols-3 gap-1 rounded-xl border border-[var(--border)] bg-[var(--bg-pill)] p-1">
+          {(
+            [
+              { id: "brother", label: t.onbBrother },
+              { id: "sister", label: t.onbSister },
+              { id: "skip", label: "—" },
+            ] as const
+          ).map((g) => (
+            <button
+              key={g.id}
+              type="button"
+              onClick={() => onSetGender(g.id)}
+              className={`min-h-10 rounded-lg py-1.5 text-xs font-semibold transition ${
+                gender === g.id
+                  ? "border border-[var(--border)] bg-[var(--bg-card)] text-[var(--text)] shadow-sm"
+                  : "text-[var(--text-muted)]"
+              }`}
+            >
+              {g.label}
+            </button>
+          ))}
+        </div>
+        <p className="mt-2 text-[11px] leading-relaxed text-[var(--text-muted)]">
+          {gender === "sister"
+            ? t.youScoringSister
+            : gender === "brother"
+              ? t.youScoringBrother
+              : t.youScoringSkip}
+        </p>
+
+        <div className="mt-2.5 flex items-center justify-between border-t border-[var(--border)] pt-2.5">
+          <div>
+            <div className="text-xs font-semibold">{t.fridayPreviewTitle}</div>
+            <div className="text-[10.5px] text-[var(--text-muted)]">
+              {t.fridayPreviewSub}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onToggleFridayPreview}
+            className={`min-h-9 rounded-full border px-3 py-1 text-[11px] font-semibold ${
+              fridayPreview
+                ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text)]"
+                : "border-[var(--border)] bg-[var(--bg-pill)] text-[var(--text-muted)]"
+            }`}
+          >
+            {fridayPreview ? "On" : "Off"}
+          </button>
+        </div>
+      </div>
+
+      {/* Calculation Method */}
+      <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-3.5">
+        <label
+          htmlFor="calc-method-select"
+          className="mb-2 block font-mono-num text-[10px] uppercase tracking-wider text-[var(--text-muted)]"
+        >
+          {t.calcMethodTitle}
+        </label>
+        <select
+          id="calc-method-select"
+          value={calcMethod}
+          onChange={(e) => onSetCalcMethod(Number(e.target.value))}
+          className="min-h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--bg-phone)] px-3 py-2 text-xs font-semibold text-[var(--text)]"
+        >
+          {CALC_METHODS.map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.label}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {/* Rest Mode */}
+      <div className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-3.5">
+        <div>
+          <div className="text-xs font-bold">{t.youRest}</div>
+          <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+            {t.youRestSub}
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={onToggleRestMode}
+          className={`min-h-10 min-w-[60px] rounded-full border px-3 py-1.5 text-xs font-semibold ${
+            restMode
+              ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text)]"
+              : "border-[var(--border)] bg-[var(--bg-pill)] text-[var(--text-muted)]"
+          }`}
+        >
+          {restMode ? "On" : "Off"}
+        </button>
+      </div>
+
+      {/* Blocked Apps */}
+      <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-3.5">
+        <div className="mb-2 flex items-center gap-1.5">
+          <ShieldCheck className="h-3.5 w-3.5 text-[var(--accent)]" />
+          <span className="font-mono-num text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+            {t.youBlocked}
+          </span>
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {["Instagram", "TikTok", "YouTube", "X"].map((app) => {
+            const active = blockedApps.includes(app);
+            return (
+              <button
+                key={app}
+                type="button"
+                onClick={() => onToggleBlockedApp(app)}
+                className={`min-h-10 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+                  active
+                    ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text)]"
+                    : "border-[var(--border)] bg-[var(--bg-pill)] text-[var(--text-muted)]"
+                }`}
+              >
+                {app}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* GPS Refresh */}
+      <div className="flex items-center justify-between gap-2 rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-3.5">
+        <div className="flex items-center gap-2">
+          <MapPin className="h-4 w-4 text-[var(--accent)]" />
+          <div>
+            <div className="text-xs font-bold">{cityLabel}</div>
+            <div className="text-[10.5px] text-[var(--text-muted)]">
+              {t.gpsSub}
+            </div>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={onRefreshGps}
+          className="min-h-10 rounded-full border border-[var(--border-strong)] bg-[var(--bg-pill)] px-3.5 py-1.5 text-[11px] font-semibold"
+        >
+          {t.syncGpsBtn}
+        </button>
+      </div>
+
+      {/* Invite a friend (App link only — Anti-Riyaa) */}
+      <div className="flex items-center justify-between gap-2.5 rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-3.5">
+        <div className="min-w-0">
+          <div className="text-xs font-bold">{t.inviteTitle}</div>
+          <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+            {t.inviteSub}
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={onInviteFriend}
+          className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border border-[var(--accent-glow)] bg-[var(--accent-soft)] px-3.5 py-1.5 text-[11px] font-bold text-[var(--accent)]"
+        >
+          <Share2 className="h-3.5 w-3.5" />
+          <span>{t.inviteBtn}</span>
+        </button>
+      </div>
+    </div>
+  );
+}
