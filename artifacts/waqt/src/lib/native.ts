@@ -71,6 +71,7 @@ interface DirectAladhanPayload {
   timezone?: string;
   hijriDay?: number;
   hijriLabel?: string;
+  sunrise?: string;
   schedule?: PrayerScheduleItem[];
 }
 
@@ -84,6 +85,7 @@ export function normalizePrayerApiResponse(json: unknown): {
   timezone?: string;
   hijriDay?: number;
   hijriLabel?: string;
+  sunrise?: string;
   schedule: PrayerScheduleItem[];
 } {
   const payload = json as DirectAladhanPayload;
@@ -92,10 +94,12 @@ export function normalizePrayerApiResponse(json: unknown): {
       timezone: payload.timezone,
       hijriDay: payload.hijriDay,
       hijriLabel: payload.hijriLabel,
+      sunrise: cleanTime(payload.sunrise, ""),
       schedule: payload.schedule,
     };
   }
   const t = payload.data?.timings ?? {};
+  const sunrise = cleanTime(t.Sunrise, "");
   const schedule: PrayerScheduleItem[] = [
     { key: "fajr", time: cleanTime(t.Fajr, DEFAULT_JAKARTA_TIMES[0].time) },
     { key: "zuhur", time: cleanTime(t.Dhuhr, DEFAULT_JAKARTA_TIMES[1].time) },
@@ -116,6 +120,7 @@ export function normalizePrayerApiResponse(json: unknown): {
     timezone: payload.data?.meta?.timezone,
     hijriDay,
     hijriLabel,
+    sunrise,
     schedule,
   };
 }

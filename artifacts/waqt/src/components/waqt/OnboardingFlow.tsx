@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { MapPin, Sparkles } from "lucide-react";
+import { MapPin, MoonStar } from "lucide-react";
 import { DICTIONARY, Locale } from "@/lib/i18n";
 import { GenderMode } from "@/lib/islamic";
 
@@ -54,7 +54,7 @@ export function OnboardingFlow({
               <div className="absolute inset-3.5 rounded-full border border-[var(--border-strong)]" />
             </div>
             <span className="inline-flex items-center gap-1.5 font-mono-num text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-              <Sparkles className="h-3 w-3 text-[var(--accent)]" />
+              <MoonStar className="h-3 w-3 text-[var(--accent)]" />
               {hijriLabel}
             </span>
             <h1 className="font-editorial mt-2 text-5xl leading-[1.15]">waqt.</h1>

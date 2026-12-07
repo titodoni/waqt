@@ -43,12 +43,14 @@ export function TakeoverOverlay({
   const [verseIdx, setVerseIdx] = useState(0);
   const [holdPct, setHoldPct] = useState(0);
   const [holdRemaining, setHoldRemaining] = useState<string | null>(null);
+  const [holdPhase, setHoldPhase] = useState(0);
   const [reasonOpen, setReasonOpen] = useState(false);
   const [shaking, setShaking] = useState(false);
 
   const rafRef = useRef<number | null>(null);
   const holdStartRef = useRef<number>(0);
   const holdDoneRef = useRef<boolean>(false);
+  const lastPhaseRef = useRef(0);
 
   useEffect(() => {
     return () => {
@@ -90,11 +92,18 @@ export function TakeoverOverlay({
   function startHold() {
     holdDoneRef.current = false;
     holdStartRef.current = performance.now();
+    lastPhaseRef.current = 0;
 
     const step = (now: number) => {
       const elapsed = now - holdStartRef.current;
       const pct = Math.min(100, (elapsed / HOLD_MS) * 100);
       const rem = Math.max(0, (HOLD_MS - elapsed) / 1000).toFixed(1);
+      const phase = elapsed < 2000 ? 1 : elapsed < 4000 ? 2 : 3;
+      if (phase !== lastPhaseRef.current) {
+        lastPhaseRef.current = phase;
+        setHoldPhase(phase);
+        navigator.vibrate?.(12);
+      }
       setHoldPct(pct);
       setHoldRemaining(rem);
 
@@ -127,7 +136,7 @@ export function TakeoverOverlay({
 
   return (
     <div
-      className={`no-scrollbar absolute inset-0 z-30 flex flex-col overflow-y-auto bg-[var(--bg-phone)] px-5 pb-6 pt-12 animate-fade-up ${
+      className={`no-scrollbar absolute inset-0 z-30 flex flex-col overflow-y-auto bg-[var(--bg-phone)] px-5 pb-6 pt-4 md:pt-12 animate-fade-up ${
         shaking ? "animate-shake" : ""
       }`}
       onAnimationEnd={() => setShaking(false)}
@@ -141,7 +150,7 @@ export function TakeoverOverlay({
           <span>{t.takeoverLocked}</span>
         </span>
         <span className="ltr-num rounded-full border border-[var(--border)] bg-[var(--bg-pill)] px-2.5 py-1 font-mono-num text-[10.5px] text-[var(--text-muted)]">
-          {tier.label} · {minutesRemaining}m
+          {t.timingTier(tier.label)} · {minutesRemaining}m
         </span>
       </div>
 
@@ -243,8 +252,7 @@ export function TakeoverOverlay({
             onMouseDown={startHold}
             onMouseUp={cancelHold}
             onMouseLeave={cancelHold}
-            onTouchStart={(e) => {
-              e.preventDefault();
+            onTouchStart={() => {
               startHold();
             }}
             onTouchEnd={cancelHold}
@@ -261,7 +269,7 @@ export function TakeoverOverlay({
                 cancelHold();
               }
             }}
-            className="relative min-h-12 w-full select-none overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-card)] py-3 text-center text-xs font-semibold text-[var(--text-muted)]"
+            className="relative min-h-12 w-full touch-none select-none overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-card)] py-3 text-center text-xs font-semibold text-[var(--text-muted)]"
           >
             <span
               role="progressbar"
@@ -276,7 +284,7 @@ export function TakeoverOverlay({
               <BellOff className="h-3.5 w-3.5" />
               <span>
                 {holdRemaining !== null
-                  ? t.keepHolding(holdRemaining)
+                  ? `${t.breathPause} · ${holdPhase === 1 ? t.breathPromptOne : holdPhase === 2 ? t.breathPromptTwo : t.breathPromptThree} (${holdRemaining}s)`
                   : t.holdSnooze}
               </span>
             </span>
@@ -284,7 +292,7 @@ export function TakeoverOverlay({
         </div>
 
         {/* Fake System Back / Home Trap */}
-        <div className="mt-auto flex justify-center gap-6 pt-3">
+        <div className="mt-auto hidden justify-center gap-6 pt-3 md:flex">
           <button
             type="button"
             onClick={triggerBounce}
@@ -309,8 +317,9 @@ export function TakeoverOverlay({
           aria-modal="true"
           aria-labelledby="snooze-reason-title"
           className="absolute inset-0 z-40 flex items-end bg-black/65 p-3.5 backdrop-blur-sm"
+          onClick={() => setReasonOpen(false)}
         >
-          <div className="w-full rounded-3xl border border-[var(--border-strong)] bg-[var(--bg-card)] p-4 animate-fade-up">
+          <div onClick={(event) => event.stopPropagation()} className="w-full rounded-3xl border border-[var(--border-strong)] bg-[var(--bg-card)] p-4 animate-fade-up">
             <div className="font-mono-num text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
               {t.snoozeSheetEyebrow}
             </div>
@@ -337,6 +346,9 @@ export function TakeoverOverlay({
                   </div>
                 </button>
               ))}
+              <button type="button" onClick={() => { setReasonOpen(false); onLockIn(); }} className="min-h-11 rounded-xl text-xs font-semibold text-[var(--accent)]">
+                {t.neverMind}
+              </button>
             </div>
           </div>
         </div>

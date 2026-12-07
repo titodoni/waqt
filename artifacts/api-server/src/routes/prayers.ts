@@ -68,6 +68,7 @@ router.get("/prayers", async (req, res): Promise<void> => {
       timezone: "Asia/Jakarta",
       hijriDay: fallbackDay,
       hijriLabel: `Day ${fallbackDay}`,
+      sunrise: "05:55",
       schedule: DEFAULT_JAKARTA_TIMES,
     };
   };
@@ -110,6 +111,7 @@ router.get("/prayers", async (req, res): Promise<void> => {
       hijriLabel: hijri?.month?.en
         ? `${hijri.month.en} ${hijriDay}`
         : `Hijri Day ${hijriDay}`,
+      sunrise: cleanTime(timings.Sunrise, "05:55"),
       schedule,
     });
   } catch (error) {

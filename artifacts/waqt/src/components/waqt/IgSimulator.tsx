@@ -31,6 +31,8 @@ export function IgSimulator({
     if (restMode || paused || hasFiredRef.current) return;
     if (secondsLeft <= 0) {
       hasFiredRef.current = true;
+        setSecondsLeft(4);
+        hasFiredRef.current = false;
       triggerCbRef.current();
       return;
     }
@@ -41,13 +43,9 @@ export function IgSimulator({
   }, [secondsLeft, restMode, paused]);
 
   return (
-    <div dir="ltr" className="min-h-full bg-black text-white animate-fade-up">
-      <div className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-[var(--accent-glow)] bg-[#1f160c]/90 px-3.5 py-2.5 backdrop-blur-md">
-        <span className="font-mono-num text-[11px] text-[#f5dfc2]">
-          {restMode
-            ? "Rest Mode active · Blocker paused"
-            : `Simulated IG · ${prayerName} Adhan in ${secondsLeft}s...`}
-        </span>
+    <div dir="ltr" aria-label={`Instagram demo for ${prayerName}`} className="min-h-full bg-black text-white animate-fade-up">
+      <div className="fixed right-3 top-3 z-20 flex items-center gap-2 rounded-full border border-white/10 bg-black/35 px-2.5 py-1.5 backdrop-blur-md">
+        <span className="font-mono-num text-[10px] text-white/65">Demo · 4s</span>
         <div className="flex items-center gap-1.5">
           <button
             type="button"
@@ -55,7 +53,7 @@ export function IgSimulator({
               hasFiredRef.current = true;
               onTriggerTakeover();
             }}
-            className="min-h-8 rounded-full bg-[var(--accent)] px-2.5 py-1 text-[11px] font-bold text-[#0a0a0c]"
+            className="min-h-8 rounded-full bg-[var(--accent)] px-2.5 py-1 text-[11px] font-bold text-[#20150a]"
           >
             Trigger Now
           </button>
@@ -96,8 +94,8 @@ export function IgSimulator({
       {/* Feed Posts */}
       <div className="border-b border-white/10 pb-3.5">
         <div className="flex items-center gap-2.5 px-3.5 py-2.5 text-xs font-semibold">
-          <div className="flex h-7 w-7 items-center justify-center rounded-full bg-neutral-800 text-[11px]">
-            ☕
+            <div className="flex h-7 w-7 items-center justify-center rounded-full bg-neutral-800 text-[10px] font-semibold">
+            JS
           </div>
           <div>
             <div>jakarta.slowbar</div>
@@ -121,8 +119,8 @@ export function IgSimulator({
 
       <div className="pb-6">
         <div className="flex items-center gap-2.5 px-3.5 py-2.5 text-xs font-semibold">
-          <div className="flex h-7 w-7 items-center justify-center rounded-full bg-neutral-800 text-[11px]">
-            👟
+            <div className="flex h-7 w-7 items-center justify-center rounded-full bg-neutral-800 text-[10px] font-semibold">
+            MF
           </div>
           <div>
             <div>minimal.fits</div>

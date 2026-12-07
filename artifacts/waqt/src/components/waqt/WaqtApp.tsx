@@ -8,12 +8,16 @@ import {
   DEFAULT_JAKARTA_TIMES,
   GenderMode,
   getActivePrayerWindow,
+  getClockInTimezone,
+  haversineMeters,
   isJumuahActive,
   MosqueItem,
   PrayerFormat,
   PrayerPlace,
   PrayerScheduleItem,
   ScoreBreakdown,
+  parseTimeToMinutes,
+  selectCalculationMethod,
 } from "@/lib/islamic";
 import {
   buildSeededSanctuary,
@@ -54,6 +58,7 @@ export function WaqtApp({ initialDemo }: { initialDemo: boolean }) {
   );
 
   const [tab, setTab] = useState<TabName>("now");
+  const [selectedPrayerIdx, setSelectedPrayerIdx] = useState<number | null>(null);
   const [onboardingDismissed, setOnboardingDismissed] = useState(initialDemo);
   const [showIgDemo, setShowIgDemo] = useState(initialDemo);
   const [overlay, setOverlay] = useState<OverlayName>(null);
@@ -67,6 +72,7 @@ export function WaqtApp({ initialDemo }: { initialDemo: boolean }) {
   const [timezone, setTimezone] = useState("Asia/Jakarta");
   const [hijriDay, setHijriDay] = useState(13);
   const [hijriLabel, setHijriLabel] = useState("Hijri Day 13");
+  const [sunrise, setSunrise] = useState("05:55");
   const [mosquesOpen, setMosquesOpen] = useState(false);
   const [mosqueRadius, setMosqueRadius] = useState<500 | 1000>(500);
   const [mosques, setMosques] = useState<MosqueItem[]>([]);
@@ -146,6 +152,7 @@ export function WaqtApp({ initialDemo }: { initialDemo: boolean }) {
         if (data.timezone) setTimezone(data.timezone);
         if (typeof data.hijriDay === "number") setHijriDay(data.hijriDay);
         if (data.hijriLabel) setHijriLabel(data.hijriLabel);
+        if (data.sunrise) setSunrise(data.sunrise);
       } catch {
         // Ignore aborted or offline errors gracefully.
       }
@@ -238,11 +245,27 @@ export function WaqtApp({ initialDemo }: { initialDemo: boolean }) {
   );
   const { currentIdx, nextIdx, progressPct, minutesRemaining, clockFormatted } =
     getActivePrayerWindow(schedule, nowTick, timezone);
+  const clockForSunrise = getClockInTimezone(nowTick, timezone);
+  const sunriseCountdownMinutes = Math.max(
+    0,
+    parseTimeToMinutes(sunrise) -
+      (clockForSunrise.hours * 60 + clockForSunrise.minutes)
+  );
 
-  const activePrayer = schedule[currentIdx] ?? schedule[1];
+  const prayerIdx = selectedPrayerIdx ?? currentIdx;
+  const prayerNextIdx = selectedPrayerIdx === null ? nextIdx : (prayerIdx + 1) % 5;
+  const activePrayer = schedule[prayerIdx] ?? schedule[1];
+  const authorityMethod = appState.calcMethod || selectCalculationMethod(appState.lat, appState.lng);
+  const calculationAuthority =
+    authorityMethod === 20 ? "KEMENAG" :
+    authorityMethod === 17 ? "JAKIM" :
+    authorityMethod === 4 ? "Umm al-Qura" :
+    authorityMethod === 5 ? "Egyptian Authority" :
+    authorityMethod === 2 ? "ISNA" : "Muslim World League";
+  const qiblaDistanceKm = Math.round(haversineMeters(appState.lat, appState.lng, 21.4225, 39.8262) / 1000);
   const prayerNames = PRAYER_NAMES[appState.lang];
   const activePrayerName =
-    currentIdx === 1 && jumuah
+    prayerIdx === 1 && jumuah
       ? prayerNames.jumuah
       : prayerNames[activePrayer.key];
 
@@ -315,7 +338,7 @@ export function WaqtApp({ initialDemo }: { initialDemo: boolean }) {
       const nextSanctuary = prev.sanctuaryDays.map((row, idx) => {
         if (idx !== activeDayIndex) return row;
         const copy = [...row];
-        copy[currentIdx] = format === "jamaah" ? "lit-jamaah" : "lit-solo";
+        copy[prayerIdx] = format === "jamaah" ? "lit-jamaah" : "lit-solo";
         return copy;
       });
       return {
@@ -382,7 +405,7 @@ export function WaqtApp({ initialDemo }: { initialDemo: boolean }) {
       </div>
 
       {/* App Shell: Full-screen native feel on mobile, 390px showcase frame on desktop */}
-      <div className="relative mx-auto flex h-dvh w-full flex-col overflow-hidden bg-[var(--bg-phone)] md:h-[790px] md:max-h-[calc(100vh-90px)] md:min-h-[620px] md:max-w-[390px] md:rounded-[44px] md:border-[8px] md:border-[#1a1a1f] md:shadow-[0_32px_80px_rgba(0,0,0,0.65)]">
+      <div className="relative mx-auto flex h-dvh w-full flex-col overflow-hidden bg-[var(--bg-phone)] md:h-[790px] md:max-h-[calc(100vh-90px)] md:min-h-[620px] md:max-w-[390px] md:rounded-[44px] md:border-[8px] md:border-[#514c45] md:shadow-[0_32px_80px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,.2)]">
         {/* Toast */}
         {toast && (
           <div
@@ -413,10 +436,14 @@ export function WaqtApp({ initialDemo }: { initialDemo: boolean }) {
             <OnboardingFlow
               lang={appState.lang}
               hijriLabel={hijriLabel}
+              sunrise={sunrise}
+              sunriseCountdownMinutes={sunriseCountdownMinutes}
               gender={appState.gender}
               primaryTrap={appState.primaryTrap}
               goal={appState.goal}
               cityLabel={appState.cityLabel}
+              calculationAuthority={calculationAuthority}
+              qiblaDistanceKm={qiblaDistanceKm}
               onSetGender={(gender) =>
                 updateState((prev) => ({ ...prev, gender }))
               }
@@ -444,7 +471,10 @@ export function WaqtApp({ initialDemo }: { initialDemo: boolean }) {
               prayerName={activePrayerName}
               clockFormatted={clockFormatted}
               restMode={appState.restMode}
-              paused={overlay !== null}
+              paused={
+                overlay !== null ||
+                Boolean(appState.snoozeUntilMs && appState.snoozeUntilMs > Date.now())
+              }
               onTriggerTakeover={() => {
                 if (appState.restMode) {
                   showToast(t.restOnToast);
@@ -459,16 +489,17 @@ export function WaqtApp({ initialDemo }: { initialDemo: boolean }) {
             <NowTab
               lang={appState.lang}
               hijriLabel={hijriLabel}
+              sunrise={sunrise}
+              sunriseCountdownMinutes={sunriseCountdownMinutes}
               cityLabel={appState.cityLabel}
               streak={appState.streak}
-              score={appState.score}
               restMode={appState.restMode}
               jumuahActive={jumuah}
               primaryTrap={appState.primaryTrap}
               snoozeCount={appState.snoozeCount}
               schedule={schedule}
-              currentIdx={currentIdx}
-              nextIdx={nextIdx}
+               currentIdx={prayerIdx}
+               nextIdx={prayerNextIdx}
               progressPct={progressPct}
               minutesRemaining={minutesRemaining}
               todayStatus={appState.todayStatus}
@@ -485,6 +516,7 @@ export function WaqtApp({ initialDemo }: { initialDemo: boolean }) {
               onDemoClick={() => setShowIgDemo(true)}
               onOpenMosques={() => setMosquesOpen(true)}
               onResumeRest={handleToggleRestMode}
+               onPrayerTileClick={setSelectedPrayerIdx}
             />
           ) : tab === "stats" ? (
             <StatsTab
@@ -509,6 +541,14 @@ export function WaqtApp({ initialDemo }: { initialDemo: boolean }) {
               restMode={appState.restMode}
               blockedApps={appState.blockedApps}
               cityLabel={appState.cityLabel}
+              privacyState={appState}
+              onResetLocalData={() => {
+                if (window.confirm(t.resetData)) {
+                  updateState((prev) =>
+                    createFreshState({ ...prev, hasCompletedOnboarding: false })
+                  );
+                }
+              }}
               onSetLang={(lang: Locale) =>
                 updateState((prev) => ({ ...prev, lang }))
               }
@@ -610,6 +650,8 @@ export function WaqtApp({ initialDemo }: { initialDemo: boolean }) {
             prayerName={activePrayerName}
             gender={appState.gender}
             snoozeCount={appState.snoozeCount}
+            alreadyLogged={appState.todayStatus[activePrayer.key].startsWith("done")}
+            jumuahActive={jumuah}
             onLogPrayer={handleLogPrayer}
             onSnoozeMore={() => {
               updateState((prev) => ({
@@ -649,18 +691,19 @@ export function WaqtApp({ initialDemo }: { initialDemo: boolean }) {
         {!showOnboarding && !showIgDemo && (
           <nav
             aria-label="Primary"
-            className="grid h-[68px] shrink-0 grid-cols-3 gap-2 border-t border-[var(--border)] bg-[var(--bg-phone)] px-4 pb-3 pt-1.5"
+            className="relative grid h-[calc(68px+env(safe-area-inset-bottom))] shrink-0 grid-cols-3 gap-2 border-t border-[var(--border)] bg-[var(--bg-phone)]/85 px-4 pb-[calc(12px+env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-xl"
           >
             <button
               type="button"
               aria-current={tab === "now" ? "page" : undefined}
               onClick={() => setTab("now")}
-              className={`flex flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-semibold transition ${
+                 className={`relative flex flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-semibold transition ${
                 tab === "now"
                   ? "text-[var(--accent)]"
                   : "text-[var(--text-muted)]"
               }`}
             >
+              {tab === "now" && <span className="absolute top-0.5 h-0.5 w-7 rounded-full bg-[var(--accent)]" />}
               <Sun className="h-[18px] w-[18px]" strokeWidth={1.7} />
               <span>{t.navNow}</span>
             </button>
@@ -668,12 +711,13 @@ export function WaqtApp({ initialDemo }: { initialDemo: boolean }) {
               type="button"
               aria-current={tab === "stats" ? "page" : undefined}
               onClick={() => setTab("stats")}
-              className={`flex flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-semibold transition ${
+                 className={`relative flex flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-semibold transition ${
                 tab === "stats"
                   ? "text-[var(--accent)]"
                   : "text-[var(--text-muted)]"
               }`}
             >
+              {tab === "stats" && <span className="absolute top-0.5 h-0.5 w-7 rounded-full bg-[var(--accent)]" />}
               <BarChart2 className="h-[18px] w-[18px]" strokeWidth={1.7} />
               <span>{t.navStats}</span>
             </button>
@@ -681,12 +725,13 @@ export function WaqtApp({ initialDemo }: { initialDemo: boolean }) {
               type="button"
               aria-current={tab === "you" ? "page" : undefined}
               onClick={() => setTab("you")}
-              className={`flex flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-semibold transition ${
+                 className={`relative flex flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-semibold transition ${
                 tab === "you"
                   ? "text-[var(--accent)]"
                   : "text-[var(--text-muted)]"
               }`}
             >
+              {tab === "you" && <span className="absolute top-0.5 h-0.5 w-7 rounded-full bg-[var(--accent)]" />}
               <User className="h-[18px] w-[18px]" strokeWidth={1.7} />
               <span>{t.navYou}</span>
             </button>

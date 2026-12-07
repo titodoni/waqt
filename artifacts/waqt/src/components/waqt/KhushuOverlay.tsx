@@ -38,6 +38,7 @@ export function KhushuOverlay({
   const [verseIdx, setVerseIdx] = useState(0);
   const [heading, setHeading] = useState(0);
   const [sensorLive, setSensorLive] = useState(false);
+  const [simulateCompass, setSimulateCompass] = useState(false);
   const [leaveWarn, setLeaveWarn] = useState(false);
 
   const finishCbRef = useRef(onFinishToCheckin);
@@ -100,7 +101,7 @@ export function KhushuOverlay({
 
   const t = DICTIONARY[lang];
   const qiblaBearing = calculateQiblaBearing(lat, lng);
-  const qiblaCardinal = formatCompassDirection(qiblaBearing);
+  const qiblaCardinal = formatCompassDirection(qiblaBearing, lang);
 
   const relAngle = (qiblaBearing - heading + 360) % 360;
   const diff = Math.min(relAngle, 360 - relAngle);
@@ -130,7 +131,7 @@ export function KhushuOverlay({
   }
 
   return (
-    <div className="no-scrollbar absolute inset-0 z-30 flex flex-col overflow-y-auto bg-[var(--bg-phone)] px-5 pb-6 pt-12 animate-fade-up">
+    <div className="no-scrollbar absolute inset-0 z-30 flex flex-col overflow-y-auto bg-[var(--bg-phone)] px-5 pb-6 pt-4 md:pt-12 animate-fade-up">
       {/* Header */}
       <div className="flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-glow)] bg-[var(--accent-soft)] px-2.5 py-1 font-mono-num text-[10px] font-semibold text-[var(--accent)]">
@@ -175,6 +176,7 @@ export function KhushuOverlay({
           </button>
         </div>
 
+        {viewMode === "qibla" && <div dir="ltr" className="ltr-num mt-2 text-center font-mono-num text-xs text-[var(--text-muted)]">{mm}:{ss} · {t.dunyaPause}</div>}
         {/* Central Ring */}
         {viewMode === "timer" ? (
           <div
@@ -182,6 +184,10 @@ export function KhushuOverlay({
             dir="ltr"
           >
             <div className="absolute inset-0 rounded-full border border-[var(--border-strong)] animate-breathe" />
+            <svg className="absolute inset-0 -rotate-90" viewBox="0 0 196 196" aria-hidden="true">
+              <circle cx="98" cy="98" r="91" fill="none" stroke="var(--border)" strokeWidth="2" />
+              <circle cx="98" cy="98" r="91" fill="none" stroke="var(--accent)" strokeWidth="2.5" strokeLinecap="round" strokeDasharray={2 * Math.PI * 91} strokeDashoffset={(2 * Math.PI * 91) * (1 - secondsLeft / (minutes * 60))} />
+            </svg>
             <div>
               <div className="ltr-num font-mono-num text-4xl font-medium tracking-tight">
                 {mm}:{ss}
@@ -206,16 +212,16 @@ export function KhushuOverlay({
                 style={{ transform: `rotate(${-heading}deg)` }}
               >
                 <span className="absolute left-1/2 top-1 -translate-x-1/2 font-mono-num text-[10px] font-bold text-[var(--warn)]">
-                  N
+                  {t.cardinalN}
                 </span>
                 <span className="absolute bottom-1 left-1/2 -translate-x-1/2 font-mono-num text-[10px] font-bold text-[var(--text-muted)]">
-                  S
+                  {t.cardinalS}
                 </span>
                 <span className="absolute right-1.5 top-1/2 -translate-y-1/2 font-mono-num text-[10px] font-bold text-[var(--text-muted)]">
-                  E
+                  {t.cardinalE}
                 </span>
                 <span className="absolute left-1.5 top-1/2 -translate-y-1/2 font-mono-num text-[10px] font-bold text-[var(--text-muted)]">
-                  W
+                  {t.cardinalW}
                 </span>
               </div>
 
@@ -265,15 +271,8 @@ export function KhushuOverlay({
                 </button>
                 <span>{heading}°</span>
               </div>
-              <input
-                type="range"
-                aria-label="Compass test rotation"
-                min={0}
-                max={359}
-                value={heading}
-                onChange={(e) => setHeading(Number(e.target.value))}
-                className="mt-1 w-full accent-[var(--accent)]"
-              />
+              <button type="button" onClick={() => setSimulateCompass((value) => !value)} className="mt-2 min-h-9 rounded-full border border-[var(--border)] px-3 text-[10px] text-[var(--text-muted)]">{t.simulateNoSensor}</button>
+              {simulateCompass && <input type="range" aria-label={t.simulateNoSensor} min={0} max={359} value={heading} onChange={(e) => setHeading(Number(e.target.value))} className="mt-1 w-full accent-[var(--accent)]" />}
             </div>
           </div>
         )}
@@ -317,7 +316,7 @@ export function KhushuOverlay({
           onClick={onFinishToCheckin}
           className="min-h-12 w-full rounded-2xl bg-[var(--accent)] py-3.5 text-sm font-bold text-[var(--accent-text)]"
         >
-          {t.fastForwardDemo}
+          {t.ivePrayedCheckIn}
         </button>
         <button
           type="button"
@@ -325,7 +324,7 @@ export function KhushuOverlay({
             setLeaveWarn(true);
             onToast(t.leaveWarningTitle);
           }}
-          className="min-h-11 w-full rounded-2xl border border-[var(--border)] bg-[var(--bg-pill)] py-2.5 text-xs font-semibold text-[var(--text)]"
+          className="min-h-8 w-full py-1 text-[10px] text-[var(--text-dim)]"
         >
           {t.simulateLeaveBtn}
         </button>

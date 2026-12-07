@@ -1,6 +1,6 @@
 "use client";
 
-import { Flame, Lock, MapPin } from "lucide-react";
+import { Lock, MapPin, MoonStar } from "lucide-react";
 import { DICTIONARY, Locale, PRAYER_NAMES, PrayerKey } from "@/lib/i18n";
 import {
   getTimingTier,
@@ -13,7 +13,11 @@ import { PrayerIcon } from "./PrayerIcon";
 interface NowTabProps {
   lang: Locale;
   hijriLabel: string;
+  sunrise: string;
+  sunriseCountdownMinutes: number;
   cityLabel: string;
+  calculationAuthority: string;
+  qiblaDistanceKm: number;
   streak: number;
   score: number;
   restMode: boolean;
@@ -32,14 +36,18 @@ interface NowTabProps {
   onDemoClick: () => void;
   onOpenMosques: () => void;
   onResumeRest: () => void;
+  onPrayerTileClick: (index: number) => void;
 }
 
 export function NowTab({
   lang,
   hijriLabel,
+  sunrise,
+  sunriseCountdownMinutes,
   cityLabel,
+  calculationAuthority,
+  qiblaDistanceKm,
   streak,
-  score,
   restMode,
   jumuahActive,
   primaryTrap,
@@ -56,6 +64,7 @@ export function NowTab({
   onDemoClick,
   onOpenMosques,
   onResumeRest,
+  onPrayerTileClick,
 }: NowTabProps) {
   const t = DICTIONARY[lang];
   const names = PRAYER_NAMES[lang];
@@ -87,7 +96,7 @@ export function NowTab({
           </div>
         </div>
         <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-glow)] bg-[var(--accent-soft)] px-2.5 py-1 font-mono-num text-[11px] font-semibold text-[var(--accent)]">
-          <Flame className="h-3.5 w-3.5" />
+          <MoonStar className="h-3.5 w-3.5" />
           <span>{t.streak(streak)}</span>
         </span>
       </div>
@@ -123,43 +132,48 @@ export function NowTab({
             </p>
             {lang !== "ar" && (
               <p className="mt-1 text-[11px] text-[var(--text-muted)]">
-                Glory and praise be to Allah; glory be to Allah the Almighty.
+                {t.restDhikr}
               </p>
             )}
           </div>
         </div>
       ) : (
-        <div className="rounded-[22px] border border-[var(--border)] bg-[var(--bg-card)] p-4">
+        <div className="relative overflow-hidden rounded-[22px] border border-[var(--border)] bg-[var(--bg-card)] p-4">
+          <div aria-hidden="true" className={`pointer-events-none absolute -right-16 -top-24 h-52 w-52 rounded-full blur-3xl ${
+            currentPrayer.key === "fajr" ? "bg-sky-300/10" :
+            currentPrayer.key === "zuhur" ? "bg-amber-200/10" :
+            currentPrayer.key === "asr" ? "bg-orange-300/10" :
+            currentPrayer.key === "maghrib" ? "bg-rose-300/10" : "bg-indigo-300/10"
+          }`} />
           <div className="flex items-start justify-between gap-2">
             <div>
               <span className="font-mono-num text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-                {tier.label}
+                {t.timingTier(tier.label)}
               </span>
               <h2 className="font-editorial mt-0.5 text-4xl leading-[1.15]">
                 {currentName}
               </h2>
             </div>
             <span
-              className={`ltr-num rounded-full border px-2.5 py-1 font-mono-num text-[10.5px] font-semibold ${
-                isCurrentDone
-                  ? "border-[var(--success)]/30 bg-[var(--success-soft)] text-[var(--success)]"
-                  : "border-[var(--accent-glow)] bg-[var(--accent-soft)] text-[var(--accent)]"
-              }`}
+              className="ltr-num rounded-full border border-[var(--accent-glow)] bg-[var(--accent-soft)] px-2.5 py-1 font-mono-num text-[10.5px] font-semibold text-[var(--accent)]"
             >
               {isCurrentDone ? t.loggedBadge : currentPrayer.time}
             </span>
           </div>
 
           {/* Sun Arc */}
-          <div className="my-1.5 h-[76px] w-full" dir="ltr">
+          <div className="relative my-1.5 h-[90px] w-full" dir="ltr">
             <svg viewBox="0 0 320 84" className="h-full w-full">
               <path
                 d="M 18 70 Q 160 4 302 70"
                 fill="none"
-                stroke="var(--border-strong)"
-                strokeWidth="2"
-                strokeDasharray="4 4"
+                stroke="var(--border)"
+                strokeWidth="1"
               />
+              <path d="M 18 70 Q 160 4 302 70" fill="none" stroke="var(--text-dim)" strokeOpacity=".56" strokeWidth="1.5" strokeDasharray="3 5" />
+              <path d="M 18 70 Q 160 4 302 70" fill="none" stroke="var(--accent)" strokeWidth="2.5" strokeLinecap="round" pathLength="100" strokeDasharray="100" strokeDashoffset={100 - progressPct} />
+              <path d="M 18 70 H 302" fill="none" stroke="var(--border-strong)" strokeWidth="1" />
+              <circle className="animate-breathe" cx={x} cy={y} r="13" fill="var(--accent-glow)" />
               <circle cx={x} cy={y} r="10" fill="var(--accent-soft)" />
               <circle cx={x} cy={y} r="5" fill="var(--accent)" />
               <text
@@ -170,7 +184,7 @@ export function NowTab({
                 fontFamily="var(--font-mono), monospace"
                 fontSize="9"
               >
-                {currentPrayer.time} {currentName.toUpperCase()}
+                {currentPrayer.time} · {currentName}
               </text>
               <text
                 x="302"
@@ -180,22 +194,38 @@ export function NowTab({
                 fontFamily="var(--font-mono), monospace"
                 fontSize="9"
               >
-                {nextPrayer.time} {nextName.toUpperCase()}
+                {nextPrayer.time} · {nextName}
               </text>
             </svg>
           </div>
 
           <div className="flex items-center justify-between gap-2 text-[11.5px] text-[var(--text-muted)]">
             <span>
-              {isCurrentDone
+              {currentPrayer.key === "fajr"
+                ? `${sunrise} · ${t.sunriseIn(sunriseCountdownMinutes)}`
+                : isCurrentDone
                 ? `${t.nextLabel}: ${nextName} (${nextPrayer.time})`
                 : t.windowEndsIn(minutesRemaining)}
             </span>
-            <span className="ltr-num font-mono-num font-semibold text-[var(--text)]">
-              {score.toLocaleString()}
+            <span className="font-mono-num text-[9px] text-[var(--text-dim)]">
+              {t.prayedToday(Object.values(todayStatus).filter((st) => st === "done-solo" || st === "done-jamaah").length)}
             </span>
           </div>
+          <div className="mt-2 border-t border-[var(--border)] pt-2 font-mono-num text-[9px] tracking-wide text-[var(--text-dim)]">
+            {t.calculationAuthority(calculationAuthority, cityLabel)}
+          </div>
         </div>
+      )}
+
+      {!restMode && (
+        <button
+          type="button"
+          onClick={onLockInClick}
+          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--accent)] py-3.5 text-sm font-bold text-[var(--accent-text)] transition hover:opacity-95"
+        >
+          <Lock className="h-4 w-4" />
+          <span>{isCurrentDone ? `${t.retest} (${currentName})` : `${t.lockIn} · ${currentName}`}</span>
+        </button>
       )}
 
       {/* 5-Prayer Icon Strip */}
@@ -205,23 +235,24 @@ export function NowTab({
           const done = st.startsWith("done");
           const current = idx === currentIdx && !restMode;
           return (
-            <div
+            <button
+              type="button"
+              onClick={() => onPrayerTileClick(idx)}
+              aria-label={`${getSlotName(idx, item.key)} · ${item.time}`}
               key={item.key}
               className={`flex flex-col items-center gap-1 rounded-2xl border px-1 py-2 text-center ${
                 restMode
                   ? "border-[var(--border-strong)] bg-[var(--bg-card)] opacity-80"
-                  : done
-                    ? "border-[var(--success)]/35 bg-[var(--success-soft)]"
                     : current
                       ? "border-[var(--accent)] bg-[var(--accent-soft)]"
+                      : done
+                        ? "border-[var(--border)] bg-[var(--bg-card)]"
                       : "border-[var(--border)] bg-[var(--bg-card)]"
               }`}
             >
               <span
                 className={
-                  done
-                    ? "text-[var(--success)]"
-                    : current
+                  current
                       ? "text-[var(--accent)]"
                       : "text-[var(--text-muted)]"
                 }
@@ -234,7 +265,8 @@ export function NowTab({
               <span className="ltr-num font-mono-num text-[9.5px] text-[var(--text-dim)]">
                 {item.time}
               </span>
-            </div>
+              {done && <span aria-label={t.prayed} className="h-1 w-1 rounded-full bg-[var(--success)]" />}
+            </button>
           );
         })}
       </div>
@@ -271,31 +303,15 @@ export function NowTab({
             </div>
           </div>
         </div>
-        <span className="ltr-num shrink-0 rounded-full border border-[var(--border)] bg-[var(--bg-pill)] px-2.5 py-1 font-mono-num text-[10px] text-[var(--text-muted)]">
-          {mosqueRadius === 1000 ? "1 km" : "500m"}
+        <span className="flex shrink-0 items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--bg-pill)] px-2.5 py-1 font-mono-num text-[9px] text-[var(--text-muted)]">
+          <span>{t.qiblaTab}</span><span>·</span><span>{t.distanceToMakkah(qiblaDistanceKm)}</span>
         </span>
       </button>
-
-      {/* Primary Actions */}
-      {!restMode && (
-        <button
-          type="button"
-          onClick={onLockInClick}
-          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--accent)] py-3.5 text-sm font-bold text-[var(--accent-text)] transition hover:opacity-95"
-        >
-          <Lock className="h-4 w-4" />
-          <span>
-            {isCurrentDone
-              ? `${t.retest} (${currentName})`
-              : `${t.lockIn} · ${currentName}`}
-          </span>
-        </button>
-      )}
 
       <button
         type="button"
         onClick={onDemoClick}
-        className="flex min-h-12 w-full items-center justify-between gap-2.5 rounded-2xl border border-dashed border-[var(--accent-glow)] bg-[var(--accent-soft)] p-3 text-start transition hover:border-[var(--accent)]"
+        className="flex min-h-10 w-full items-center justify-between gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--bg-card)] px-3 py-2 text-start transition hover:border-[var(--border-strong)]"
       >
         <div className="min-w-0">
           <div className="text-xs font-bold text-[var(--text)]">

@@ -18,6 +18,8 @@ interface CheckinOverlayProps {
   prayerName: string;
   gender: GenderMode;
   snoozeCount: number;
+  alreadyLogged?: boolean;
+  jumuahActive?: boolean;
   onLogPrayer: (
     format: PrayerFormat,
     place: PrayerPlace,
@@ -34,16 +36,19 @@ export function CheckinOverlay({
   prayerName,
   gender,
   snoozeCount,
+  alreadyLogged = false,
+  jumuahActive = false,
   onLogPrayer,
   onSnoozeMore,
   onGoToStats,
   onGoToNow,
 }: CheckinOverlayProps) {
-  const [format, setFormat] = useState<PrayerFormat>("jamaah");
+  const [format, setFormat] = useState<PrayerFormat>(gender === "brother" ? "jamaah" : "solo");
   const [place, setPlace] = useState<PrayerPlace>(
     gender === "sister" ? "home" : "masjid"
   );
   const [submitted, setSubmitted] = useState<ScoreBreakdown | null>(null);
+  const [dhikrCount, setDhikrCount] = useState(0);
 
   const t = DICTIONARY[lang];
   const calc = calculateFocusScore({
@@ -58,24 +63,35 @@ export function CheckinOverlay({
   const masjidBonus = getPlaceBonus(gender, "masjid");
 
   return (
-    <div className="no-scrollbar absolute inset-0 z-30 flex flex-col overflow-y-auto bg-[var(--bg-phone)] px-5 pb-6 pt-12 animate-fade-up">
+    <div className="no-scrollbar absolute inset-0 z-30 flex flex-col overflow-y-auto bg-[var(--bg-phone)] px-5 pb-6 pt-4 md:pt-12 animate-fade-up">
       {submitted ? (
         <div className="flex flex-1 flex-col justify-between pt-5 text-center">
           <div>
-            <div className="relative mx-auto mb-5 h-20 w-20 rounded-full border border-[var(--accent-glow)] bg-[radial-gradient(circle_at_35%_35%,var(--accent),transparent_72%)]">
-              <div className="absolute inset-3.5 rounded-full border border-[var(--border-strong)]" />
-            </div>
+            <svg viewBox="0 0 80 80" className="mx-auto mb-5 h-20 w-20 text-[var(--accent)]" role="img" aria-label={t.lanternLit}>
+              <path d="M28 21h24l-3 8v27l7 7H24l7-7V29z" fill="none" stroke="currentColor" strokeWidth="1.5" />
+              <path d="M31 29h18v25H31z" fill="currentColor" opacity=".13" />
+              <path d="M40 34c-7 8-4 15 0 17 5-4 7-10 0-17z" fill="currentColor" opacity=".9" />
+              <path d="M34 18c0-5 12-5 12 0M23 63h34" fill="none" stroke="currentColor" strokeWidth="1.5" />
+            </svg>
             <span className="inline-flex rounded-full border border-[var(--success)]/30 bg-[var(--success-soft)] px-3 py-1 font-mono-num text-[11px] text-[var(--success)]">
               {prayerName} · {format === "jamaah" ? t.jamaahLabel : t.soloLabel} ·{" "}
               {place === "masjid" ? t.masjidPlace : t.homePlace}
             </span>
-            <h2 className="font-editorial mt-3.5 text-4xl">{t.lanternLit}</h2>
-            <div className="ltr-num mt-2 font-mono-num text-3xl font-bold text-[var(--accent)]">
-              +{submitted.total}
-            </div>
+            <h2 className="font-editorial mt-3.5 text-4xl">{alreadyLogged ? t.checkinUpdated : t.lanternLit}</h2>
+            <p className="mt-2 text-sm font-medium text-[var(--accent)]">
+              {t.timingTier(calc.tierLabel)} · {format === "jamaah" ? t.jamaahLabel : t.soloLabel} · {place === "masjid" ? t.masjidPlace : t.homePlace}
+              {jumuahActive && prayerKey === "zuhur" && gender === "brother" ? ` · ${t.jumuahName}` : ""}
+            </p>
+            <button type="button" onClick={() => setDhikrCount((n) => Math.min(3, n + 1))} className="mt-4 min-h-11 rounded-xl border border-[var(--border)] bg-[var(--bg-card)] px-4 text-xs font-semibold">
+              {dhikrCount < 3 ? `Astaghfirullah ×3 · ${dhikrCount}/3` : "Allahumma anta as-Salam"}
+            </button>
             <p className="mx-auto mt-3 max-w-[260px] text-xs leading-relaxed text-[var(--text-muted)]">
               {t.privateNote}
             </p>
+            <details className="mt-4 text-start">
+              <summary className="cursor-pointer py-2 text-xs font-semibold text-[var(--text-muted)]">{t.details}</summary>
+              <p className="mt-2 text-xs text-[var(--text-muted)]">{t.timingLine(t.timingTier(calc.tierLabel))} · +{submitted.base} · {t.multJamaahLine} × {submitted.multiplier.toFixed(1)} · {t.focusTotalLine}: {submitted.total}</p>
+            </details>
           </div>
 
           <div className="flex flex-col gap-2">
@@ -98,9 +114,7 @@ export function CheckinOverlay({
       ) : (
         <div className="flex flex-1 flex-col">
           <div className="flex items-center justify-between gap-2">
-            <span className="ltr-num rounded-full border border-[var(--accent-glow)] bg-[var(--accent-soft)] px-2.5 py-1 font-mono-num text-[10.5px] font-semibold text-[var(--accent)]">
-              {calc.tierLabel} · +{calc.base}
-            </span>
+            <span className="rounded-full border border-[var(--accent-glow)] bg-[var(--accent-soft)] px-2.5 py-1 font-mono-num text-[10.5px] font-semibold text-[var(--accent)]">{t.timingTier(calc.tierLabel)}</span>
             <span className="font-mono-num text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
               {t.checkInTag}
             </span>
@@ -200,9 +214,10 @@ export function CheckinOverlay({
           </div>
 
           {/* Score Breakdown */}
-          <div className="mt-3.5 rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-3.5">
+          <details className="mt-3.5 rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-3.5">
+            <summary className="cursor-pointer text-xs font-semibold text-[var(--text-muted)]">{t.details}</summary>
             <div className="flex justify-between text-[11.5px] text-[var(--text-muted)]">
-              <span>{t.timingLine(calc.tierLabel)}</span>
+            <span>{t.timingLine(t.timingTier(calc.tierLabel))}</span>
               <span className="ltr-num font-mono-num">+{calc.base}</span>
             </div>
             <div className="mt-1 flex justify-between text-[11.5px] text-[var(--text-muted)]">
@@ -233,7 +248,7 @@ export function CheckinOverlay({
                 +{calc.total}
               </span>
             </div>
-          </div>
+          </details>
 
           <div className="mt-auto flex flex-col gap-2 pt-3">
             <button
@@ -245,7 +260,7 @@ export function CheckinOverlay({
               className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--accent)] py-3.5 text-sm font-bold text-[var(--accent-text)]"
             >
               <Check className="h-4 w-4" />
-              <span>{t.logPrayer}</span>
+              <span>{t.ivePrayedCheckIn}</span>
             </button>
             <button
               type="button"

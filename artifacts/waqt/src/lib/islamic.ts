@@ -1,4 +1,4 @@
-import { PrayerKey } from "./i18n";
+import { Locale, PrayerKey } from "./i18n";
 
 export type GenderMode = "brother" | "sister" | "skip";
 export type PrayerFormat = "solo" | "jamaah";
@@ -72,11 +72,10 @@ export function selectCalculationMethod(lat: number, lng: number): number {
 }
 
 export function isJumuahActive(
-  gender: GenderMode,
+  _gender: GenderMode,
   forceFridayPreview: boolean,
   timezone?: string
 ): boolean {
-  if (gender !== "brother") return false;
   if (forceFridayPreview) return true;
   try {
     const weekday = new Intl.DateTimeFormat("en-US", {
@@ -152,25 +151,14 @@ export function calculateQiblaBearing(lat: number, lng: number): number {
   return Math.round((toDeg(theta) + 360) % 360);
 }
 
-export function formatCompassDirection(deg: number): string {
-  const dirs = [
-    "N",
-    "NNE",
-    "NE",
-    "ENE",
-    "E",
-    "ESE",
-    "SE",
-    "SSE",
-    "S",
-    "SSW",
-    "SW",
-    "WSW",
-    "W",
-    "WNW",
-    "NW",
-    "NNW",
-  ];
+export function formatCompassDirection(deg: number, locale: Locale = "en"): string {
+  const dirsByLocale: Record<Locale, string[]> = {
+    en: ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"],
+    id: ["U", "UTL", "TL", "TTL", "T", "TTG", "TG", "STG", "S", "SBD", "BD", "BBD", "B", "BBL", "BL", "UBL"],
+    ms: ["U", "UTL", "TL", "TTL", "T", "TTG", "TG", "STG", "S", "SBD", "BD", "BBD", "B", "BBL", "BL", "UBL"],
+    ar: ["ش", "ش ش ق", "ش ق", "ق ش ق", "ق", "ق ج ق", "ج ق", "ج ج ق", "ج", "ج ج غ", "ج غ", "غ ج غ", "غ", "غ ش غ", "ش غ", "ش ش غ"],
+  };
+  const dirs = dirsByLocale[locale];
   const idx = Math.round((deg % 360) / 22.5) % 16;
   return dirs[idx];
 }

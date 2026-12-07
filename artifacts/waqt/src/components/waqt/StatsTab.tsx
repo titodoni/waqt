@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Clock, Flame, History, Shield, Sparkles } from "lucide-react";
+import { Clock, History, MoonStar, Shield } from "lucide-react";
 import { DICTIONARY, Locale, PRAYER_NAMES, PrayerKey } from "@/lib/i18n";
 import { GenderMode, PRAYER_ORDER } from "@/lib/islamic";
 import { DataMode, LanternState, TodayPrayerStatus } from "@/lib/storage";
@@ -46,8 +46,9 @@ export function StatsTab({
   const restProtectedCount = flatCompleted.filter((c) => c === "lit-rest").length;
 
   const onTimePct = Math.round((litCount / totalSlots) * 100);
+  const prayedCount = litCount - restProtectedCount;
   const jamaahOrFirstPct =
-    litCount > 0 ? Math.round((jamaahCount / litCount) * 100) : 0;
+    prayedCount > 0 ? Math.round((jamaahCount / prayedCount) * 100) : 0;
 
   const perPrayerPct: Record<PrayerKey, number> = {
     fajr: 0,
@@ -108,31 +109,7 @@ export function StatsTab({
         </span>
       </div>
 
-      {/* Honest Data Mode Switcher */}
-      <div className="grid grid-cols-2 gap-1 rounded-xl border border-[var(--border)] bg-[var(--bg-pill)] p-1">
-        <button
-          type="button"
-          onClick={() => onSwitchDataMode("sample")}
-          className={`min-h-9 rounded-lg py-1 font-mono-num text-[11px] font-semibold transition ${
-            dataMode === "sample"
-              ? "border border-[var(--border)] bg-[var(--bg-card)] text-[var(--text)]"
-              : "text-[var(--text-muted)]"
-          }`}
-        >
-          {t.sampleModeLbl}
-        </button>
-        <button
-          type="button"
-          onClick={() => onSwitchDataMode("fresh")}
-          className={`min-h-9 rounded-lg py-1 font-mono-num text-[11px] font-semibold transition ${
-            dataMode === "fresh"
-              ? "border border-[var(--border)] bg-[var(--bg-card)] text-[var(--text)]"
-              : "text-[var(--text-muted)]"
-          }`}
-        >
-          {t.freshModeLbl}
-        </button>
-      </div>
+      {dataMode === "sample" && <button type="button" onClick={() => onSwitchDataMode("fresh")} className="flex min-h-9 items-center justify-between rounded-lg border border-[var(--border)] bg-[var(--bg-pill)] px-3 text-start text-[10px] text-[var(--text-muted)]"><span>{t.sampleBanner}</span><span className="font-semibold text-[var(--accent)]">{t.startPrivate}</span></button>}
 
       {/* 1. On-Time Hero Ring */}
       <div className="flex items-center gap-4 rounded-[22px] border border-[var(--border)] bg-[var(--bg-card)] p-4">
@@ -172,7 +149,7 @@ export function StatsTab({
 
         <div className="flex flex-1 flex-col gap-1.5">
           <div className="flex items-center gap-1.5 text-xs font-bold">
-            <Flame className="h-3.5 w-3.5 text-[var(--accent)]" />
+            <MoonStar className="h-3.5 w-3.5 text-[var(--accent)]" />
             <span>{t.streakLine(streak)}</span>
           </div>
           <div className="flex items-center gap-1.5 text-[11.5px] text-[var(--text-muted)]">
@@ -243,13 +220,13 @@ export function StatsTab({
 
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-3.5">
           <div className="flex items-center gap-1.5 text-[var(--success)]">
-            <Sparkles className="h-3.5 w-3.5" />
+            <MoonStar className="h-3.5 w-3.5" />
             <span className="font-mono-num text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
               {gender === "brother" ? t.jamaahLbl : t.calmKhushuLbl}
             </span>
           </div>
           <div className="ltr-num mt-1.5 font-mono-num text-xl font-bold">
-            {gender === "brother" ? jamaahCount : litCount + restProtectedCount}
+            {gender === "brother" ? jamaahCount : prayedCount}
           </div>
           <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">
             {gender === "brother" ? t.jamaahSub : t.calmKhushuSub}
@@ -267,10 +244,6 @@ export function StatsTab({
             {litCount} / {totalSlots}
           </span>
         </div>
-        <p className="mt-1.5 text-xs text-[var(--text-muted)]">
-          {selectedDetail}
-        </p>
-
         <div className="mt-3 grid grid-cols-6 gap-1.5">
           {sanctuaryDays.map((row, idx) => {
             const dayNum = idx + 1;
@@ -320,6 +293,7 @@ export function StatsTab({
             );
           })}
         </div>
+        <p aria-live="polite" className="mt-3 border-t border-[var(--border)] pt-2.5 text-xs text-[var(--text-muted)]">{selectedDetail}</p>
       </div>
     </div>
   );

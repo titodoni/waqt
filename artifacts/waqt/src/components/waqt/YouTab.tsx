@@ -9,7 +9,7 @@ import {
   WaqtGuard,
   WaqtGuardPermissions,
 } from "@/lib/native";
-import { ThemeMode } from "@/lib/storage";
+import { ThemeMode, WaqtPersistedState } from "@/lib/storage";
 
 interface YouTabProps {
   lang: Locale;
@@ -20,6 +20,8 @@ interface YouTabProps {
   restMode: boolean;
   blockedApps: string[];
   cityLabel: string;
+  privacyState: WaqtPersistedState;
+  onResetLocalData: () => void;
   onSetLang: (lang: Locale) => void;
   onToggleTheme: () => void;
   onSetGender: (g: GenderMode) => void;
@@ -40,6 +42,8 @@ export function YouTab({
   restMode,
   blockedApps,
   cityLabel,
+  privacyState,
+  onResetLocalData,
   onSetLang,
   onToggleTheme,
   onSetGender,
@@ -52,6 +56,15 @@ export function YouTab({
 }: YouTabProps) {
   const t = DICTIONARY[lang];
   const nativeAndroid = isNativeAndroid();
+  function exportData() {
+    const blob = new Blob([JSON.stringify(privacyState, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "waqt-private-backup.json";
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
   const [perms, setPerms] = useState<WaqtGuardPermissions>({
     overlay: false,
     accessibility: false,
@@ -100,6 +113,7 @@ export function YouTab({
         </button>
       </div>
 
+      <div className="pt-1 font-mono-num text-[10px] uppercase tracking-wider text-[var(--accent)]">{t.sectionAppDemo}</div>
       {/* Language */}
       <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-3.5">
         <div className="mb-2 flex items-center gap-1.5">
@@ -126,6 +140,7 @@ export function YouTab({
         </div>
       </div>
 
+      <div className="pt-1 font-mono-num text-[10px] uppercase tracking-wider text-[var(--accent)]">{t.sectionPrayerSetup}</div>
       {/* Profile Mode */}
       <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-3.5">
         <div className="mb-2 font-mono-num text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
@@ -204,6 +219,7 @@ export function YouTab({
         </select>
       </div>
 
+      <div className="pt-1 font-mono-num text-[10px] uppercase tracking-wider text-[var(--accent)]">{t.sectionShieldCare}</div>
       {/* Rest Mode */}
       <div className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-3.5">
         <div>
@@ -343,6 +359,7 @@ export function YouTab({
         </div>
       )}
 
+      <div className="pt-1 font-mono-num text-[10px] uppercase tracking-wider text-[var(--accent)]">{t.sectionAppDemo}</div>
       {/* GPS Refresh */}
       <div className="flex items-center justify-between gap-2 rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-3.5">
         <div className="flex items-center gap-2">
@@ -379,6 +396,15 @@ export function YouTab({
           <Share2 className="h-3.5 w-3.5" />
           <span>{t.inviteBtn}</span>
         </button>
+      </div>
+
+      <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-3.5">
+        <div className="mb-1 text-xs font-bold">{t.privacyVault}</div>
+        <div className="mb-3 text-[10px] leading-relaxed text-[var(--text-muted)]">{t.privateNote}</div>
+        <div className="grid grid-cols-2 gap-2">
+          <button type="button" onClick={exportData} className="min-h-10 rounded-xl border border-[var(--border)] bg-[var(--bg-phone)] text-[11px] font-semibold">{t.exportData}</button>
+          <button type="button" onClick={onResetLocalData} className="min-h-10 rounded-xl border border-[var(--border)] bg-[var(--bg-phone)] text-[11px] font-semibold text-[var(--warn)]">{t.resetData}</button>
+        </div>
       </div>
     </div>
   );

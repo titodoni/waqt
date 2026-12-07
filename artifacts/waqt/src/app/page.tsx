@@ -5,14 +5,11 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   ArrowRight,
   BookOpen,
-  Compass,
   Lock,
   MapPin,
   Moon,
   Share2,
-  ShieldCheck,
   Smartphone,
-  Sparkles,
   Sun,
 } from "lucide-react";
 import {
@@ -36,6 +33,7 @@ export default function LandingPage() {
     getWaqtServerSnapshot
   );
   const [copied, setCopied] = useState(false);
+  const [previewMode, setPreviewMode] = useState<"takeover" | "arc">("takeover");
 
   const lang = store.lang;
   const theme = store.theme;
@@ -130,48 +128,46 @@ export default function LandingPage() {
       {/* Main Content */}
       <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-10 sm:py-14">
         {/* Hero */}
-        <section className="grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
-          <div>
-            <div className="mb-5 flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-glow)] bg-[var(--accent-soft)] px-3 py-1 font-mono-num text-[11px] font-medium text-[var(--accent)]">
-                <Sparkles className="h-3.5 w-3.5" />
-                {t.buildathonPill}
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-3 py-1 font-mono-num text-[11px] text-[var(--text-muted)]">
-                <ShieldCheck className="h-3.5 w-3.5 text-[var(--success)]" />
-                {t.antiRiyaaPill}
-              </span>
-            </div>
-
-            <h1 className="font-editorial text-5xl leading-[1.08] tracking-tight sm:text-6xl">
-              {t.tagline}
+        <section className="relative grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
+          <svg aria-hidden="true" className="pointer-events-none absolute -left-20 -top-16 h-[360px] w-[760px] max-w-[120vw] opacity-70" viewBox="0 0 760 360" fill="none">
+            <defs><radialGradient id="zenith" cx="50%" cy="20%" r="70%"><stop stopColor="var(--accent)" stopOpacity=".22"/><stop offset="1" stopColor="var(--accent)" stopOpacity="0"/></radialGradient></defs>
+            <ellipse cx="380" cy="40" rx="310" ry="190" fill="url(#zenith)"/>
+            <path d="M20 310 Q380 70 740 310" stroke="var(--accent)" strokeOpacity=".2"/>
+            <path d="M80 310 Q380 110 680 310" stroke="var(--text-muted)" strokeOpacity=".12"/>
+            <path d="M0 310H760" stroke="var(--border-strong)"/>
+          </svg>
+          <div className="relative">
+            <p className="mb-5 font-mono-num text-[10px] uppercase tracking-[.24em] text-[var(--accent)]">{t.antiRiyaaPill}</p>
+            <h1 className="font-editorial max-w-xl text-6xl leading-[.98] tracking-tight sm:text-7xl">
+              {lang === "en" ? <><span className="block">Stop the scroll.</span><span className="block italic text-[var(--accent)]">Make the prayer.</span></> : t.tagline}
             </h1>
 
             <p className="mt-5 max-w-xl text-base leading-relaxed text-[var(--text-muted)] sm:text-lg">
               {t.subcopy}
             </p>
 
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+            <div className="mt-7 grid max-w-[470px] grid-cols-1 gap-3 sm:grid-cols-2">
               <Link
                 href="/app"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-[var(--accent)] px-6 py-3.5 text-sm font-bold text-[var(--accent-text)] shadow-lg transition hover:opacity-95"
+                className="btn-primary inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-bold text-[var(--accent-text)] transition hover:opacity-95"
               >
                 <Lock className="h-4 w-4" />
-                <span>{t.launchApp}</span>
+                <span>{lang === "en" ? "Launch waqt." : t.launchApp}</span>
               </Link>
 
               <Link
                 href="/app?demo=ig"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-card)] px-5 py-3.5 text-sm font-semibold text-[var(--text)] transition hover:border-[var(--accent)]"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-card)] px-5 py-3 text-sm font-semibold text-[var(--text)] transition hover:border-[var(--accent)]"
               >
-                <span>{t.tryDemo}</span>
+                <span>{lang === "en" ? "Try Live IG Demo" : t.tryDemo}</span>
                 <ArrowRight className="h-4 w-4 text-[var(--accent)] rtl:rotate-180" />
               </Link>
-
+            </div>
+            <div className="mt-3">
               <a
                 href="/downloads/waqt.apk"
                 download="waqt.apk"
-                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-card)] px-4 py-3 text-xs font-semibold text-[var(--text)] transition hover:border-[var(--accent)]"
+                className="inline-flex min-h-10 items-center gap-2 px-1 text-xs font-medium text-[var(--text-muted)] underline decoration-[var(--border-strong)] underline-offset-4 transition hover:text-[var(--text)]"
               >
                 <Smartphone className="h-3.5 w-3.5 text-[var(--accent)]" />
                 <span>Download Android APK</span>
@@ -181,19 +177,20 @@ export default function LandingPage() {
 
           {/* Editorial Mini Phone Preview */}
           <div className="mx-auto w-full max-w-[360px]">
-            <div className="relative overflow-hidden rounded-[36px] border border-[var(--border-strong)] bg-[var(--bg-phone)] p-5 shadow-2xl">
+            <div className="relative overflow-hidden rounded-[40px] border-[7px] border-[#504b43] bg-[var(--bg-phone)] p-4 shadow-[0_32px_80px_rgba(0,0,0,.42),inset_0_1px_2px_rgba(255,255,255,.4)]">
               <div className="pointer-events-none absolute -top-16 left-1/2 h-48 w-48 -translate-x-1/2 rounded-full bg-[var(--accent-glow)] blur-3xl" />
 
               <div className="relative flex items-center justify-between text-[11px] font-mono-num">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-glow)] bg-[var(--accent-soft)] px-2.5 py-1 text-[var(--accent)]">
+                <button type="button" onClick={() => setPreviewMode(previewMode === "takeover" ? "arc" : "takeover")} className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-[var(--accent-glow)] bg-[var(--accent-soft)] px-2.5 py-1 text-[var(--accent)]">
                   <Lock className="h-3 w-3" />
-                  {t.takeoverLocked}
-                </span>
+                  {previewMode === "takeover" ? t.takeoverLocked : t.sunArcLabel}
+                </button>
                 <span className="ltr-num text-[var(--text-muted)]">
                   {PRAYER_NAMES[lang].zuhur}
                 </span>
               </div>
 
+              {previewMode === "takeover" ? <>
               <div className="relative mt-6">
                 <div className="font-mono-num text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
                   {t.takeoverTimeFor}
@@ -242,40 +239,41 @@ export default function LandingPage() {
                   {t.holdSnooze}
                 </div>
               </div>
+              </> : <div className="relative mt-8 rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-4">
+                <div className="font-mono-num text-[9px] uppercase tracking-wider text-[var(--text-muted)]">{t.sunnahHeading}</div>
+                <div className="font-editorial mt-1 text-3xl">{PRAYER_NAMES[lang].zuhur}</div>
+                <svg viewBox="0 0 320 90" className="mt-4 h-24 w-full" aria-label="Sun arc illustration">
+                  <path d="M16 70 Q160 5 304 70" fill="none" stroke="var(--border-strong)" strokeWidth="1.5" strokeDasharray="4 5"/>
+                  <path d="M16 70 Q160 5 304 70" fill="none" stroke="var(--accent)" strokeWidth="2.5" strokeDasharray="38 100" pathLength="100"/>
+                  <path d="M16 70H304" stroke="var(--border-strong)"/>
+                  <circle cx="118" cy="30" r="12" fill="var(--accent-glow)"/><circle cx="118" cy="30" r="5" fill="var(--accent)"/>
+                </svg>
+                <div className="mt-1 flex justify-between font-mono-num text-[9px] text-[var(--text-dim)]"><span>04:39 · {PRAYER_NAMES[lang].fajr}</span><span>12:04 · {PRAYER_NAMES[lang].zuhur}</span></div>
+              </div>}
             </div>
           </div>
         </section>
 
-        {/* 3 Pillars */}
-        <section className="mt-16 grid gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-5">
-            <div className="mb-3 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]">
-              <Lock className="h-4 w-4" />
-            </div>
-            <h2 className="text-base font-bold">{t.landingPillar1Title}</h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">
-              {t.landingPillar1Body}
-            </p>
-          </div>
+        <section className="mt-20 border-y border-[var(--border)]">
+          {[t.landingPillar1Title, t.landingPillar2Title, t.landingPillar3Title].map((title, index) => {
+            const body = [t.landingPillar1Body, t.landingPillar2Body, t.landingPillar3Body][index];
+            return <article key={title} className="grid gap-2 border-b border-[var(--border)] py-6 last:border-0 sm:grid-cols-[90px_1fr_1fr] sm:items-baseline">
+              <span className="font-mono-num text-xs text-[var(--accent)]">0{index + 1} / 03</span>
+              <h2 className="font-editorial text-2xl">{title}</h2>
+              <p className="text-sm leading-relaxed text-[var(--text-muted)]">{body}</p>
+            </article>;
+          })}
+        </section>
 
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-5">
-            <div className="mb-3 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--success-soft)] text-[var(--success)]">
-              <ShieldCheck className="h-4 w-4" />
-            </div>
-            <h2 className="text-base font-bold">{t.landingPillar2Title}</h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">
-              {t.landingPillar2Body}
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-5">
-            <div className="mb-3 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]">
-              <Compass className="h-4 w-4" />
-            </div>
-            <h2 className="text-base font-bold">{t.landingPillar3Title}</h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">
-              {t.landingPillar3Body}
-            </p>
+        <section className="relative my-20 overflow-hidden rounded-[28px] border border-[var(--border)] bg-[var(--bg-card)] px-6 py-10 sm:px-10 sm:py-14">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-20 h-56 w-56 rounded-full bg-[var(--accent-glow)] blur-3xl" />
+          <p className="relative font-mono-num text-[10px] uppercase tracking-[.22em] text-[var(--accent)]">{t.privateLbl}</p>
+          <blockquote className="font-editorial relative mt-3 max-w-3xl text-3xl leading-tight sm:text-4xl">
+            {t.privateNote}
+          </blockquote>
+          <div className="relative mt-7 flex items-center gap-3 text-xs text-[var(--text-muted)]">
+            <span className="h-px w-10 bg-[var(--accent)]" />
+            <span>{t.landingPillar2Title}</span>
           </div>
         </section>
 
@@ -295,17 +293,15 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="mt-6 grid gap-3 sm:grid-cols-4">
-            {t.sunnahCards.map((card) => (
+          <div className="mt-6 divide-y divide-[var(--border)]">
+            {t.sunnahCards.map((card, index) => (
               <div
                 key={card.cite}
-                className="rounded-2xl border border-[var(--border)] bg-[var(--bg-phone)] p-4"
+                className="grid gap-2 py-4 sm:grid-cols-[56px_1fr_2fr] sm:items-baseline"
               >
-                <div className="font-mono-num text-xs text-[var(--accent)]">
-                  {card.cite}
-                </div>
-                <div className="mt-1 text-sm font-bold">{card.title}</div>
-                <p className="mt-1 text-xs text-[var(--text-muted)]">
+                <div className="font-mono-num text-xs text-[var(--accent)]">0{index + 1}</div>
+                <div><div className="text-sm font-bold">{card.title}</div><div className="mt-1 font-mono-num text-[9px] text-[var(--text-dim)]">{card.cite}</div></div>
+                <p className="text-xs leading-relaxed text-[var(--text-muted)]">
                   {card.body}
                 </p>
               </div>

@@ -131,6 +131,7 @@ export interface Dictionary {
   sunnahCards: { cite: string; title: string; body: string }[];
   footerNote: string;
   inviteCopied: string;
+  sunArcLabel: string;
   // Onboarding
   onbStartBtn: string;
   onbStep2Eyebrow: string;
@@ -159,6 +160,13 @@ export interface Dictionary {
   loggedBadge: string;
   nextLabel: string;
   windowEndsIn: (mins: number) => string;
+  sunriseIn: (mins: number) => string;
+  prayedToday: (count: number) => string;
+  calculationAuthority: (authority: string, city: string) => string;
+  timingTier: (tier: string) => string;
+  distanceToMakkah: (km: number) => string;
+  prayed: string;
+  restDhikr: string;
   lockIn: string;
   retest: string;
   demoTitle: (trap: string) => string;
@@ -187,6 +195,14 @@ export interface Dictionary {
   dayInspectText: (day: number, lit: number, jam: number, rest: number) => string;
   sampleModeLbl: string;
   freshModeLbl: string;
+  sampleBanner: string;
+  startPrivate: string;
+  sectionShieldCare: string;
+  sectionPrayerSetup: string;
+  sectionAppDemo: string;
+  privacyVault: string;
+  exportData: string;
+  resetData: string;
   // You Tab
   youEyebrow: string;
   youProfileName: string;
@@ -213,10 +229,15 @@ export interface Dictionary {
   takeoverDur: string;
   holdSnooze: string;
   keepHolding: (rem: string) => string;
+  breathPause: string;
+  breathPromptOne: string;
+  breathPromptTwo: string;
+  breathPromptThree: string;
   holdFullToast: string;
   feedLockedToast: string;
   backLabel: string;
   homeLabel: string;
+  neverMind: string;
   snoozeSheetEyebrow: string;
   snoozeSheetTitle: string;
   snoozeSheetSub: string;
@@ -237,6 +258,13 @@ export interface Dictionary {
   leaveWarningBody: string;
   fastForwardDemo: string;
   simulateLeaveBtn: string;
+  ivePrayedCheckIn: string;
+  simulateNoSensor: string;
+  details: string;
+  cardinalN: string;
+  cardinalS: string;
+  cardinalE: string;
+  cardinalW: string;
   // Checkin
   checkInTag: string;
   didYouPray: (name: string) => string;
@@ -261,6 +289,8 @@ export interface Dictionary {
   focusTotalLine: string;
   logPrayer: string;
   lanternLit: string;
+  checkinUpdated: string;
+  jumuahName: string;
   viewStatsBtn: string;
   backToNowBtn: string;
   privateNote: string;
@@ -334,6 +364,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     ],
     footerNote: "Built for Ramadan Global Buildathon 2026 (Productivity Track).",
     inviteCopied: "Invite link copied!",
+    sunArcLabel: "Sun Arc",
     onbStartBtn: "Start Private Setup",
     onbStep2Eyebrow: "Step 2 of 3 · Setup",
     onbStep2Title: "Tailored with care.",
@@ -341,7 +372,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     onbDefaultCity: "Default · Tap You → GPS to sync",
     onbSetupLbl: "Scoring & Friday Jumu'ah Mode",
     onbBrother: "Brother",
-    onbBrotherSub: "Masjid +15 bonus & Friday Jumu'ah mode",
+    onbBrotherSub: "Masjid +15 scoring; Friday presence for everyone",
     onbSister: "Sister",
     onbSisterSub: "Home +15 bonus (Abi Dawud 567) + Rest Mode",
     onbSkip: "Prefer not to say",
@@ -365,7 +396,14 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     loggedBadge: "Logged ✓",
     nextLabel: "Next",
     windowEndsIn: (m) => `Next prayer in ${m}m`,
-    lockIn: "Lock In & Pray",
+    sunriseIn: (m) => `Shuruq in ${m}m`,
+    prayedToday: (n) => `${n}/5 prayed today`,
+    calculationAuthority: (authority, city) => `${authority} · ${city}`,
+    timingTier: (tier) => tier,
+    distanceToMakkah: (km) => `${km} km to Makkah`,
+    prayed: "Prayed",
+    restDhikr: "Glory and praise be to Allah; glory be to Allah the Almighty.",
+    lockIn: "Enter Prayer",
     retest: "Update Check-In",
     demoTitle: (trap) => `Simulate ${trap} Interruption`,
     demoSub: "See the full-screen scroll-breaker in action",
@@ -377,7 +415,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     privateLbl: "Private",
     onTimeSub: "ON TIME",
     streakLine: (d) => `${d}-day on-time streak`,
-    firstCallLine: (pct) => `${pct}% Jama'ah / First Call`,
+    firstCallLine: (pct) => `${pct}% in Jama'ah`,
     consistencyIndexLine: (pts) => `Private Muhasabah Index: ${pts}`,
     prayerStrengthTitle: "Prayer Strength (This Month)",
     anchorLabel: (p, pct) => `Anchor: ${p} ${pct}%`,
@@ -395,8 +433,16 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
         : `Day ${d}: ${lit}/5 prayers logged (${jam} in Jama'ah).`,
     sampleModeLbl: "Sample Preview",
     freshModeLbl: "Fresh Start (0)",
+    sampleBanner: "Sample data shown on this device.",
+    startPrivate: "Start with private log",
+    sectionShieldCare: "Shield & Care",
+    sectionPrayerSetup: "Prayer Setup",
+    sectionAppDemo: "App & Demo",
+    privacyVault: "On-device privacy vault",
+    exportData: "Export JSON",
+    resetData: "Reset local data",
     youEyebrow: "Preferences & Care",
-    youProfileName: "Your Sanctuary",
+    youProfileName: "Preferences",
     youLang: "Language",
     youScoring: "Profile Scoring Mode",
     youScoringBrother:
@@ -405,7 +451,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       "Home earns +15 top bonus (Sunan Abi Dawud 567); Masjid earns +10. Rest Mode supported.",
     youScoringSkip: "Balanced +12 place scoring for both Home and Masjid.",
     fridayPreviewTitle: "Friday (Jumu'ah) Preview",
-    fridayPreviewSub: "Test Friday Brother mode any day of the week",
+    fridayPreviewSub: "Preview Friday presence any day of the week",
     calcMethodTitle: "Prayer Calculation Method",
     youRest: "Rest / Excused Mode",
     youRestSub: "Pauses prayer prompts & protects your streak.",
@@ -423,10 +469,15 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     takeoverDur: "How long do you need?",
     holdSnooze: "Hold 5s to Snooze (5 min)",
     keepHolding: (rem) => `Keep holding (${rem}s)...`,
+    breathPause: "Breath of Pause",
+    breathPromptOne: "Inhale",
+    breathPromptTwo: "Hold gently",
+    breathPromptThree: "Return with intention",
     holdFullToast: "Hold full 5s to snooze",
     feedLockedToast: "Feed locked. Decide first.",
     backLabel: "← Back",
     homeLabel: "○ Home",
+    neverMind: "Never mind — Enter Prayer",
     snoozeSheetEyebrow: "Honest Check-In",
     snoozeSheetTitle: "Why snooze 5 min?",
     snoozeSheetSub: "Zero guilt — just keeps your timing tier honest.",
@@ -451,6 +502,13 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       "Leaving Khushu Mode early dims your focus for this prayer window.",
     fastForwardDemo: "Fast-Forward Timer (Demo) →",
     simulateLeaveBtn: "Simulate Leaving App",
+    ivePrayedCheckIn: "I've Prayed · Check In",
+    simulateNoSensor: "Simulate (No Sensor)",
+    details: "Details",
+    cardinalN: "N",
+    cardinalS: "S",
+    cardinalE: "E",
+    cardinalW: "W",
     checkInTag: "2-Tap Log",
     didYouPray: (name) => `Did you pray ${name}?`,
     privateReflectionSub: "Private reflection — only for your own growth.",
@@ -474,6 +532,8 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     focusTotalLine: "Private Muhasabah Score",
     logPrayer: "Log Prayer",
     lanternLit: "Lantern lit.",
+    checkinUpdated: "Check-in updated",
+    jumuahName: "Jumu'ah",
     viewStatsBtn: "View Your Sanctuary",
     backToNowBtn: "Back to Now",
     privateNote:
@@ -547,6 +607,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     ],
     footerNote: "Dibangun untuk Ramadan Global Buildathon 2026 (Kategori Produktivitas).",
     inviteCopied: "Tautan undangan disalin!",
+    sunArcLabel: "Lintasan Matahari",
     onbStartBtn: "Mulai Pengaturan Privat",
     onbStep2Eyebrow: "Langkah 2 dari 3 · Pengaturan",
     onbStep2Title: "Disesuaikan dengan bijak.",
@@ -554,7 +615,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     onbDefaultCity: "Bawaan · Ketuk Profil → GPS untuk sinkronisasi",
     onbSetupLbl: "Mode Hitungan & Shalat Jumat",
     onbBrother: "Ikhwan",
-    onbBrotherSub: "Bonus Masjid +15 & mode Jumat otomatis",
+    onbBrotherSub: "Bonus Masjid +15; Jumat hadir untuk semua",
     onbSister: "Akhwat",
     onbSisterSub: "Bonus Rumah +15 (Abi Dawud 567) + Mode Udzur",
     onbSkip: "Pilih tidak menyebutkan",
@@ -565,9 +626,9 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     onbStep3Title: "Satu niat pribadi.",
     onbStep3Sub: "Hanya menjaga shalat 5 waktu tepat waktu. Tanpa distraksi.",
     onbGoals: [
-      { id: "5/5 On Time", sub: "Menjaga seluruh shalat wajib di dalam waktunya" },
-      { id: "3+ First Call", sub: "Shalat dalam 15 menit setelah adzan (Bukhari 527)" },
-      { id: "1+ Jama'ah Daily", sub: "Membangun jangkar berjamaah setiap hari (×2.7)" },
+      { id: "5/5 Tepat Waktu", sub: "Menjaga seluruh shalat wajib di dalam waktunya" },
+      { id: "3+ Awal Waktu", sub: "Shalat dalam 15 menit setelah adzan (Bukhari 527)" },
+      { id: "1+ Berjamaah Harian", sub: "Membangun jangkar berjamaah setiap hari (×2.7)" },
     ],
     onbGoNow: "Masuk ke Beranda",
     streak: (d) => `Istiqamah ${d}h`,
@@ -578,7 +639,14 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     loggedBadge: "Tercatat ✓",
     nextLabel: "Berikutnya",
     windowEndsIn: (m) => `Waktu berikutnya dalam ${m}m`,
-    lockIn: "Kunci & Shalat",
+    sunriseIn: (m) => `Syuruq dalam ${m}m`,
+    prayedToday: (n) => `${n}/5 shalat hari ini`,
+    calculationAuthority: (authority, city) => `${authority} · ${city}`,
+    timingTier: (tier) => ({ "First Call": "Awal Waktu", "On Time": "Tepat Waktu", "Last Stretch": "Menjelang Akhir", "Qada / Late": "Qada / Terlambat" }[tier] ?? tier),
+    distanceToMakkah: (km) => `${km} km ke Makkah`,
+    prayed: "Sudah shalat",
+    restDhikr: "Mahasuci Allah dan segala puji bagi-Nya; Mahasuci Allah Yang Mahaagung.",
+    lockIn: "Masuk Waktu Shalat",
     retest: "Perbarui Catatan",
     demoTitle: (trap) => `Simulasi Interupsi ${trap}`,
     demoSub: "Lihat layar pemutus scroll bekerja langsung",
@@ -590,7 +658,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     privateLbl: "Privat",
     onTimeSub: "TEPAT WAKTU",
     streakLine: (d) => `${d} hari istiqamah tepat waktu`,
-    firstCallLine: (pct) => `${pct}% Berjamaah / Awal Waktu`,
+    firstCallLine: (pct) => `${pct}% berjamaah`,
     consistencyIndexLine: (pts) => `Indeks Muhasabah Pribadi: ${pts}`,
     prayerStrengthTitle: "Kekuatan Shalat (Bulan Ini)",
     anchorLabel: (p, pct) => `Terkuat: ${p} ${pct}%`,
@@ -608,8 +676,16 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
         : `Hari ke-${d}: ${lit}/5 shalat tercatat (${jam} berjamaah).`,
     sampleModeLbl: "Contoh Demo",
     freshModeLbl: "Mulai Baru (0)",
+    sampleBanner: "Contoh data ditampilkan di perangkat ini.",
+    startPrivate: "Mulai catatan pribadi",
+    sectionShieldCare: "Perlindungan & Perawatan",
+    sectionPrayerSetup: "Pengaturan Shalat",
+    sectionAppDemo: "Aplikasi & Demo",
+    privacyVault: "Brankas privasi di perangkat",
+    exportData: "Ekspor JSON",
+    resetData: "Hapus data lokal",
     youEyebrow: "Preferensi & Ibadah",
-    youProfileName: "Ruang Tenangmu",
+    youProfileName: "Preferensi",
     youLang: "Bahasa",
     youScoring: "Mode Perhitungan Pribadi",
     youScoringBrother:
@@ -618,7 +694,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       "Rumah bernilai penuh +15 (Abi Dawud 567); Masjid +10. Mode Udzur aktif.",
     youScoringSkip: "Hitungan seimbang +12 untuk Rumah maupun Masjid.",
     fridayPreviewTitle: "Pratinjau Hari Jumat",
-    fridayPreviewSub: "Uji tampilan Shalat Jumat kapan saja",
+    fridayPreviewSub: "Pratinjau Jumat kapan saja, untuk semua",
     calcMethodTitle: "Metode Hisab Waktu Shalat",
     youRest: "Mode Istirahat / Udzur",
     youRestSub: "Jeda pengingat shalat & jaga streak tetap aman.",
@@ -636,10 +712,15 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     takeoverDur: "Butuh waktu berapa lama?",
     holdSnooze: "Tahan 5 dtk untuk Tunda (5 mnt)",
     keepHolding: (rem) => `Terus tahan (${rem} dtk)...`,
+    breathPause: "Jeda Napas",
+    breathPromptOne: "Tarik napas",
+    breathPromptTwo: "Tahan perlahan",
+    breathPromptThree: "Kembali dengan niat",
     holdFullToast: "Tahan penuh 5 detik untuk menunda",
     feedLockedToast: "Feed terkunci. Putuskan dulu.",
     backLabel: "← Kembali",
     homeLabel: "○ Beranda",
+    neverMind: "Tidak jadi — Mulai shalat",
     snoozeSheetEyebrow: "Refleksi Jujur",
     snoozeSheetTitle: "Kenapa tunda 5 menit?",
     snoozeSheetSub: "Tanpa rasa bersalah — menjaga catatan waktumu tetap jujur.",
@@ -664,6 +745,13 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       "Meninggalkan Mode Khusyuk terlalu cepat mengurangi fokus waktumu.",
     fastForwardDemo: "Percepat Timer (Demo) →",
     simulateLeaveBtn: "Simulasi Keluar Aplikasi",
+    ivePrayedCheckIn: "Sudah Shalat · Catat",
+    simulateNoSensor: "Simulasi (Tanpa Sensor)",
+    details: "Rincian",
+    cardinalN: "U",
+    cardinalS: "S",
+    cardinalE: "T",
+    cardinalW: "B",
     checkInTag: "Catat 2 Ketuk",
     didYouPray: (name) => `Sudah shalat ${name}?`,
     privateReflectionSub: "Catatan pribadi — hanya untuk muhasabah dirimu.",
@@ -687,6 +775,8 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     focusTotalLine: "Skor Muhasabah Pribadi",
     logPrayer: "Catat Shalat",
     lanternLit: "Lentera menyala.",
+    checkinUpdated: "Catatan diperbarui",
+    jumuahName: "Jumat",
     viewStatsBtn: "Lihat Ruang Tenangmu",
     backToNowBtn: "Kembali ke Sekarang",
     privateNote:
@@ -760,6 +850,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     ],
     footerNote: "Dibina untuk Ramadan Global Buildathon 2026 (Trek Produktiviti).",
     inviteCopied: "Pautan jemputan disalin!",
+    sunArcLabel: "Laluan Matahari",
     onbStartBtn: "Mulakan Tetapan Peribadi",
     onbStep2Eyebrow: "Langkah 2 daripada 3 · Tetapan",
     onbStep2Title: "Disesuaikan dengan teliti.",
@@ -767,7 +858,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     onbDefaultCity: "Asal · Tekan Profil → GPS untuk penyegerakan",
     onbSetupLbl: "Mod Kiraan & Solat Jumaat",
     onbBrother: "Muslimin",
-    onbBrotherSub: "Bonus Masjid +15 & mod Jumaat automatik",
+    onbBrotherSub: "Bonus Masjid +15; Jumaat untuk semua",
     onbSister: "Muslimat",
     onbSisterSub: "Bonus Rumah +15 (Abi Dawud 567) + Mod Uzur",
     onbSkip: "Tidak dinyatakan",
@@ -778,9 +869,9 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     onbStep3Title: "Satu matlamat peribadi.",
     onbStep3Sub: "Hanya menjaga 5 solat fardu pada waktunya. Tanpa gangguan.",
     onbGoals: [
-      { id: "5/5 On Time", sub: "Menjaga semua solat wajib dalam waktunya" },
-      { id: "3+ First Call", sub: "Solat dalam 15 minit selepas azan (Bukhari 527)" },
-      { id: "1+ Jama'ah Daily", sub: "Membina rutin berjemaah setiap hari (×2.7)" },
+      { id: "5/5 Tepat Waktu", sub: "Menjaga semua solat wajib dalam waktunya" },
+      { id: "3+ Awal Waktu", sub: "Solat dalam 15 minit selepas azan (Bukhari 527)" },
+      { id: "1+ Berjemaah Harian", sub: "Membina rutin berjemaah setiap hari (×2.7)" },
     ],
     onbGoNow: "Pergi ke Halaman Utama",
     streak: (d) => `Istiqamah ${d}h`,
@@ -791,7 +882,14 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     loggedBadge: "Direkod ✓",
     nextLabel: "Seterusnya",
     windowEndsIn: (m) => `Waktu seterusnya dalam ${m}m`,
-    lockIn: "Kunci & Solat",
+    sunriseIn: (m) => `Syuruk dalam ${m}m`,
+    prayedToday: (n) => `${n}/5 solat hari ini`,
+    calculationAuthority: (authority, city) => `${authority} · ${city}`,
+    timingTier: (tier) => ({ "First Call": "Awal Waktu", "On Time": "Dalam Waktu", "Last Stretch": "Hujung Waktu", "Qada / Late": "Qada / Lewat" }[tier] ?? tier),
+    distanceToMakkah: (km) => `${km} km ke Makkah`,
+    prayed: "Telah solat",
+    restDhikr: "Maha Suci Allah dan segala puji bagi-Nya; Maha Suci Allah Yang Maha Agung.",
+    lockIn: "Mulakan Solat",
     retest: "Kemas Kini Rekod",
     demoTitle: (trap) => `Simulasi Gangguan ${trap}`,
     demoSub: "Lihat skrin pemutus tatalan beraksi",
@@ -803,7 +901,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     privateLbl: "Peribadi",
     onTimeSub: "AWAL WAKTU",
     streakLine: (d) => `${d} hari istiqamah awal waktu`,
-    firstCallLine: (pct) => `${pct}% Berjemaah / Awal Waktu`,
+    firstCallLine: (pct) => `${pct}% berjemaah`,
     consistencyIndexLine: (pts) => `Indeks Muhasabah Peribadi: ${pts}`,
     prayerStrengthTitle: "Kekuatan Solat (Bulan Ini)",
     anchorLabel: (p, pct) => `Terkuat: ${p} ${pct}%`,
@@ -821,8 +919,16 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
         : `Hari ke-${d}: ${lit}/5 solat direkod (${jam} berjemaah).`,
     sampleModeLbl: "Contoh Demo",
     freshModeLbl: "Mula Baharu (0)",
+    sampleBanner: "Data contoh dipaparkan pada peranti ini.",
+    startPrivate: "Mulakan catatan peribadi",
+    sectionShieldCare: "Perlindungan & Penjagaan",
+    sectionPrayerSetup: "Persediaan Solat",
+    sectionAppDemo: "Aplikasi & Demo",
+    privacyVault: "Peti privasi pada peranti",
+    exportData: "Eksport JSON",
+    resetData: "Tetapkan semula data",
     youEyebrow: "Tetapan & Penjagaan",
-    youProfileName: "Ruang Tenangmu",
+    youProfileName: "Keutamaan",
     youLang: "Bahasa",
     youScoring: "Mod Kiraan Peribadi",
     youScoringBrother:
@@ -831,7 +937,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       "Rumah bonus penuh +15 (Abi Dawud 567); Masjid +10. Mod Uzur sedia.",
     youScoringSkip: "Kiraan seimbang +12 untuk Rumah dan Masjid.",
     fridayPreviewTitle: "Pratonton Hari Jumaat",
-    fridayPreviewSub: "Uji paparan Solat Jumaat pada bila-bila masa",
+    fridayPreviewSub: "Pratonton Jumaat pada bila-bila masa untuk semua",
     calcMethodTitle: "Kaedah Kiraan Waktu Solat",
     youRest: "Mod Rehat / Uzur",
     youRestSub: "Henti seketika peringatan & lindungi streak.",
@@ -849,10 +955,15 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     takeoverDur: "Berapa lama anda perlukan?",
     holdSnooze: "Tahan 5 saat untuk Tangguh (5 min)",
     keepHolding: (rem) => `Terus tahan (${rem}s)...`,
+    breathPause: "Jeda Nafas",
+    breathPromptOne: "Tarik nafas",
+    breathPromptTwo: "Tahan perlahan",
+    breathPromptThree: "Kembali dengan niat",
     holdFullToast: "Tahan penuh 5 saat untuk menangguh",
     feedLockedToast: "Skrin dikunci. Buat keputusan dahulu.",
     backLabel: "← Kembali",
     homeLabel: "○ Utama",
+    neverMind: "Batalkan — Mulakan solat",
     snoozeSheetEyebrow: "Semakan Jujur",
     snoozeSheetTitle: "Mengapa tangguh 5 minit?",
     snoozeSheetSub: "Tiada rasa bersalah — sekadar mengekalkan kejujuran rekod.",
@@ -877,6 +988,13 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       "Keluar daripada Mod Khusyuk lebih awal mengurangkan fokus waktu ini.",
     fastForwardDemo: "Pecut Pemasa (Demo) →",
     simulateLeaveBtn: "Simulasi Keluar Aplikasi",
+    ivePrayedCheckIn: "Sudah Solat · Catat",
+    simulateNoSensor: "Simulasi (Tanpa Sensor)",
+    details: "Butiran",
+    cardinalN: "U",
+    cardinalS: "S",
+    cardinalE: "T",
+    cardinalW: "B",
     checkInTag: "Rekod 2 Tekan",
     didYouPray: (name) => `Sudah solat ${name}?`,
     privateReflectionSub: "Refleksi peribadi — hanya untuk muhasabah diri.",
@@ -900,6 +1018,8 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     focusTotalLine: "Skor Muhasabah Peribadi",
     logPrayer: "Rekod Solat",
     lanternLit: "Lentera menyala.",
+    checkinUpdated: "Catatan dikemas kini",
+    jumuahName: "Jumaat",
     viewStatsBtn: "Lihat Ruang Tenangmu",
     backToNowBtn: "Kembali ke Sekarang",
     privateNote:
@@ -973,6 +1093,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     ],
     footerNote: "صُمم لمسابقة هاكاثون رمضان ٢٠٢٦ (مسار الإنتاجية).",
     inviteCopied: "تم نسخ رابط الدعوة!",
+    sunArcLabel: "مسار الشمس",
     onbStartBtn: "ابدأ الإعداد الخاص",
     onbStep2Eyebrow: "الخطوة ٢ من ٣ · الإعداد",
     onbStep2Title: "مُصمّم بعناية.",
@@ -980,7 +1101,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     onbDefaultCity: "افتراضي · حدّث الموقع من حسابي",
     onbSetupLbl: "نمط الاحتساب وصلاة الجمعة",
     onbBrother: "أخ",
-    onbBrotherSub: "أفضلية المسجد +١٥ وتفعيل وضع الجمعة",
+    onbBrotherSub: "أفضلية المسجد +١٥ وحضور الجمعة للجميع",
     onbSister: "أخت",
     onbSisterSub: "أفضلية البيت +١٥ (أبو داود ٥٦٧) + وضع العذر",
     onbSkip: "تفضيل عدم التحديد",
@@ -991,9 +1112,9 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     onbStep3Title: "هدف خاص واحد.",
     onbStep3Sub: "التركيز على الصلوات الخمس في وقتها فقط.",
     onbGoals: [
-      { id: "5/5 On Time", sub: "أداء الصلوات الخمس داخل وقتها" },
-      { id: "3+ First Call", sub: "الصلاة خلال ١٥ دقيقة من الأذان" },
-      { id: "1+ Jama'ah Daily", sub: "المحافظة على جماعة يومية على الأقل" },
+      { id: "٥/٥ في وقتها", sub: "أداء الصلوات الخمس داخل وقتها" },
+      { id: "٣+ أول الوقت", sub: "الصلاة خلال ١٥ دقيقة من الأذان" },
+      { id: "١+ جماعة يومية", sub: "المحافظة على جماعة يومية على الأقل" },
     ],
     onbGoNow: "الانتقال إلى الرئيسية",
     streak: (d) => `${d} يوم التزام`,
@@ -1004,7 +1125,14 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     loggedBadge: "تم التسجيل ✓",
     nextLabel: "التالي",
     windowEndsIn: (m) => `الصلاة التالية بعد ${m} د`,
-    lockIn: "ابدأ الصلاة الآن",
+    sunriseIn: (m) => `الشروق بعد ${m} د`,
+    prayedToday: (n) => `${n}/5 صلوات اليوم`,
+    calculationAuthority: (authority, city) => `${authority} · ${city}`,
+    timingTier: (tier) => ({ "First Call": "أول الوقت", "On Time": "في الوقت", "Last Stretch": "آخر الوقت", "Qada / Late": "قضاء / متأخر" }[tier] ?? tier),
+    distanceToMakkah: (km) => `${km} كم إلى مكة`,
+    prayed: "تمت الصلاة",
+    restDhikr: "سبحان الله وبحمده، سبحان الله العظيم.",
+    lockIn: "ابدأ الصلاة",
     retest: "تحديث السجل",
     demoTitle: (trap) => `تجربة إيقاف ${trap}`,
     demoSub: "شاهد شاشة التذكير أثناء التصفح",
@@ -1016,7 +1144,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     privateLbl: "خاص بك",
     onTimeSub: "في وقتها",
     streakLine: (d) => `${d} يوم مواظبة في الوقت`,
-    firstCallLine: (pct) => `${pct}% جماعة / أول الوقت`,
+    firstCallLine: (pct) => `${pct}% في الجماعة`,
     consistencyIndexLine: (pts) => `مؤشر المحاسبة الخاص: ${pts}`,
     prayerStrengthTitle: "انتظام الصلوات (هذا الشهر)",
     anchorLabel: (p, pct) => `الأقوى: ${p} ${pct}%`,
@@ -1034,15 +1162,23 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
         : `اليوم ${d}: ${lit}/5 صلوات مسجّلة (${jam} في جماعة).`,
     sampleModeLbl: "بيانات تجريبية",
     freshModeLbl: "ابدأ من الصفر",
+    sampleBanner: "تظهر بيانات تجريبية على هذا الجهاز.",
+    startPrivate: "ابدأ سجلاً خاصاً",
+    sectionShieldCare: "الحماية والعناية",
+    sectionPrayerSetup: "إعداد الصلاة",
+    sectionAppDemo: "التطبيق والتجربة",
+    privacyVault: "خزنة الخصوصية على الجهاز",
+    exportData: "تصدير JSON",
+    resetData: "إعادة ضبط البيانات",
     youEyebrow: "الإعدادات والعناية",
-    youProfileName: "محرابك",
+    youProfileName: "التفضيلات",
     youLang: "اللغة",
     youScoring: "نمط الاحتساب الشخصي",
     youScoringBrother: "المسجد +١٥ (مسلم ٦٦٦) وتفعيل وضع الجمعة.",
     youScoringSister: "البيت +١٥ (أبو داود ٥٦٧) والمسجد +١٠ مع وضع العذر.",
     youScoringSkip: "احتساب متوازن +١٢ للبيت والمسجد.",
     fridayPreviewTitle: "معاينة يوم الجمعة",
-    fridayPreviewSub: "اختبار وضع صلاة الجمعة في أي يوم",
+    fridayPreviewSub: "معاينة حضور الجمعة في أي يوم وللجميع",
     calcMethodTitle: "طريقة حساب المواقيت",
     youRest: "وضع الراحة / العذر",
     youRestSub: "إيقاف التنبيهات مؤقتاً مع حفظ السلسلة.",
@@ -1059,10 +1195,15 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     takeoverDur: "كم دقيقة تحتاج للصلاة؟",
     holdSnooze: "اضغط ٥ ثوانٍ للتأجيل (٥ د)",
     keepHolding: (rem) => `استمر بالضغط (${rem} ث)...`,
+    breathPause: "استراحة تنفّس",
+    breathPromptOne: "شهيق",
+    breathPromptTwo: "تمهّل",
+    breathPromptThree: "عُد بنيّة",
     holdFullToast: "استمر بالضغط ٥ ثوانٍ كاملة للتأجيل",
     feedLockedToast: "التصفح مقفل. اتخذ قرارك أولاً.",
     backLabel: "رجوع →",
     homeLabel: "○ الرئيسية",
+    neverMind: "تراجع — ابدأ الصلاة",
     snoozeSheetEyebrow: "مصارحة هادئة",
     snoozeSheetTitle: "سبب التأجيل ٥ دقائق؟",
     snoozeSheetSub: "بلا لوم — لتبقى متابعتك صادقة.",
@@ -1086,6 +1227,13 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     leaveWarningBody: "مغادرة وضع الخشوع مبكراً تقلل تركيزك لهذه الصلاة.",
     fastForwardDemo: "تقديم المؤقت (تجربة) ←",
     simulateLeaveBtn: "تجربة مغادرة التطبيق",
+    ivePrayedCheckIn: "صليت · تسجيل",
+    simulateNoSensor: "محاكاة (دون مستشعر)",
+    details: "التفاصيل",
+    cardinalN: "ش",
+    cardinalS: "ج",
+    cardinalE: "ق",
+    cardinalW: "غ",
     checkInTag: "تسجيل سريع",
     didYouPray: (name) => `هل صليت ${name}؟`,
     privateReflectionSub: "متابعة خاصة بك وحدك.",
@@ -1100,7 +1248,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     masjidPlace: "المسجد",
     sisterHomeSub: "الأفضلية في السنة (أبو داود ٥٦٧)",
     quietSpaceSub: "مكان هادئ",
-    brotherMasjidSub: "الأعلى أجراً (مسلم ٦٦٦)",
+    brotherMasjidSub: "أعظم فضلاً (مسلم ٦٦٦)",
     houseOfAllahSub: "بيت الله",
     timingLine: (tier) => `الوقت (${tier})`,
     multJamaahLine: "مضاعف الجماعة",
@@ -1109,6 +1257,8 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     focusTotalLine: "مؤشر المحاسبة الخاص",
     logPrayer: "تسجيل الصلاة",
     lanternLit: "أُضيء سراجك.",
+    checkinUpdated: "تم تحديث التسجيل",
+    jumuahName: "الجمعة",
     viewStatsBtn: "عرض محرابك",
     backToNowBtn: "العودة إلى الآن",
     privateNote:

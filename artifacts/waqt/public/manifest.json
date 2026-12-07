@@ -4,8 +4,8 @@
   "description": "A private, anti-riyaa prayer-on-time distraction blocker for Ramadan and everyday focus.",
   "start_url": "/app",
   "display": "standalone",
-  "background_color": "#0A0A0C",
-  "theme_color": "#E8A85A",
+  "background_color": "#080706",
+  "theme_color": "#E9A954",
   "orientation": "portrait",
   "icons": [
     {
