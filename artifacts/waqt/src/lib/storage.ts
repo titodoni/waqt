@@ -218,3 +218,8 @@ export function getWaqtSnapshot(): WaqtPersistedState {
 export function getWaqtServerSnapshot(): WaqtPersistedState {
   return SERVER_SNAPSHOT;
 }
+
+/** Full local wipe: clears prayer history, score, and all preferences; returns to onboarding. */
+export function createResetState(): WaqtPersistedState {
+  return createFreshState({ hasCompletedOnboarding: false });
+}

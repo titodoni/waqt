@@ -1,1 +1,2 @@
 - [Focused workspace installs](pnpm-install-firewall.md) — filter pnpm installs to the target app when unrelated workspace packages are blocked.
+- [Prayer experience](prayer-experience.md) — private, non-gamified check-ins and inclusive Friday messaging.

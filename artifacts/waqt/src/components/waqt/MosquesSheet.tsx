@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect } from "react";
 import { MapPin, Navigation, X } from "lucide-react";
 import { DICTIONARY, Locale } from "@/lib/i18n";

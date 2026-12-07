@@ -1,5 +1,3 @@
-"use client";
-
 import { useState } from "react";
 import { MapPin, MoonStar } from "lucide-react";
 import { DICTIONARY, Locale } from "@/lib/i18n";

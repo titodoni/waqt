@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useRef, useState } from "react";
 import { Clock, Compass } from "lucide-react";
 import { DICTIONARY, KHUSHU_SCRIPTURES, Locale } from "@/lib/i18n";

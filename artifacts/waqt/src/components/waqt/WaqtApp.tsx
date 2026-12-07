@@ -1,5 +1,3 @@
-"use client";
-
 import { Link } from "wouter";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { ArrowLeft, BarChart2, Sun, User } from "lucide-react";
@@ -23,6 +21,7 @@ import {
   buildSeededSanctuary,
   createDefaultState,
   createFreshState,
+  createResetState,
   DataMode,
   getWaqtServerSnapshot,
   getWaqtSnapshot,
@@ -105,11 +104,11 @@ export function WaqtApp({ initialDemo }: { initialDemo: boolean }) {
     document.documentElement.setAttribute("lang", appState.lang);
   }, [appState.theme, appState.lang, isRtl]);
 
-  // Live prayer clock ticker (15s) + snooze wakeup check
+  // Live prayer clock ticker (1s) + snooze wakeup check
   useEffect(() => {
     const id = setInterval(() => {
       setNowTick(new Date());
-    }, 15_000);
+    }, 1_000);
     return () => clearInterval(id);
   }, []);
 
@@ -246,14 +245,24 @@ export function WaqtApp({ initialDemo }: { initialDemo: boolean }) {
   const { currentIdx, nextIdx, progressPct, minutesRemaining, clockFormatted } =
     getActivePrayerWindow(schedule, nowTick, timezone);
   const clockForSunrise = getClockInTimezone(nowTick, timezone);
-  const sunriseCountdownMinutes = Math.max(
-    0,
-    parseTimeToMinutes(sunrise) -
-      (clockForSunrise.hours * 60 + clockForSunrise.minutes)
-  );
+  const secNow =
+    clockForSunrise.hours * 3600 + clockForSunrise.minutes * 60 + nowTick.getSeconds();
+  const fajrStartSec = parseTimeToMinutes(schedule[0]?.time ?? "04:30") * 60;
+  const sunriseSec = parseTimeToMinutes(sunrise) * 60;
+  const nextStartSec = parseTimeToMinutes(schedule[nextIdx]?.time ?? "00:00") * 60;
+  const nextCountdownSeconds = (nextStartSec - secNow + 86400) % 86400;
+  const fajrWindowOpen = currentIdx === 0 && secNow < sunriseSec;
+  const fajrClosed = currentIdx === 0 && !fajrWindowOpen;
+  const sunriseCountdownSeconds = Math.max(0, sunriseSec - secNow);
+  const heroProgressPct = fajrWindowOpen
+    ? Math.min(100, Math.max(0, ((secNow - fajrStartSec) / Math.max(1, sunriseSec - fajrStartSec)) * 100))
+    : fajrClosed
+      ? Math.min(100, Math.max(0, ((secNow - sunriseSec) / Math.max(1, nextStartSec - sunriseSec)) * 100))
+      : progressPct;
 
   const prayerIdx = selectedPrayerIdx ?? currentIdx;
-  const prayerNextIdx = selectedPrayerIdx === null ? nextIdx : (prayerIdx + 1) % 5;
+  // Friday presence is universal; only Brothers' Dhuhr check-in becomes Jumu'ah.
+  const jumuahCheckin = jumuah && appState.gender === "brother";
   const activePrayer = schedule[prayerIdx] ?? schedule[1];
   const authorityMethod = appState.calcMethod || selectCalculationMethod(appState.lat, appState.lng);
   const calculationAuthority =
@@ -265,11 +274,25 @@ export function WaqtApp({ initialDemo }: { initialDemo: boolean }) {
   const qiblaDistanceKm = Math.round(haversineMeters(appState.lat, appState.lng, 21.4225, 39.8262) / 1000);
   const prayerNames = PRAYER_NAMES[appState.lang];
   const activePrayerName =
-    prayerIdx === 1 && jumuah
+    prayerIdx === 1 && jumuahCheckin
       ? prayerNames.jumuah
       : prayerNames[activePrayer.key];
 
   const activeDayIndex = Math.max(0, Math.min(29, hijriDay - 1));
+
+  const targetMinutes = prayerIdx === 1 && jumuahCheckin ? 45 : 10;
+
+  function handleResetLocalData() {
+    if (!window.confirm(t.resetConfirm)) return;
+    setOverlay(null);
+    setShowIgDemo(false);
+    setMosquesOpen(false);
+    setSelectedPrayerIdx(null);
+    setTab("now");
+    setOnboardingDismissed(false);
+    saveWaqtState(createResetState());
+    showToast(t.resetData);
+  }
 
   function handleRefreshGps() {
     if (!("geolocation" in navigator)) {
@@ -436,14 +459,10 @@ export function WaqtApp({ initialDemo }: { initialDemo: boolean }) {
             <OnboardingFlow
               lang={appState.lang}
               hijriLabel={hijriLabel}
-              sunrise={sunrise}
-              sunriseCountdownMinutes={sunriseCountdownMinutes}
               gender={appState.gender}
               primaryTrap={appState.primaryTrap}
               goal={appState.goal}
               cityLabel={appState.cityLabel}
-              calculationAuthority={calculationAuthority}
-              qiblaDistanceKm={qiblaDistanceKm}
               onSetGender={(gender) =>
                 updateState((prev) => ({ ...prev, gender }))
               }
@@ -468,6 +487,7 @@ export function WaqtApp({ initialDemo }: { initialDemo: boolean }) {
             />
           ) : showIgDemo ? (
             <IgSimulator
+              lang={appState.lang}
               prayerName={activePrayerName}
               clockFormatted={clockFormatted}
               restMode={appState.restMode}
@@ -480,7 +500,7 @@ export function WaqtApp({ initialDemo }: { initialDemo: boolean }) {
                   showToast(t.restOnToast);
                   return;
                 }
-                setSelectedMinutes(jumuah ? 45 : 10);
+                setSelectedMinutes(targetMinutes);
                 setOverlay("takeover");
               }}
               onExit={() => setShowIgDemo(false)}
@@ -490,18 +510,24 @@ export function WaqtApp({ initialDemo }: { initialDemo: boolean }) {
               lang={appState.lang}
               hijriLabel={hijriLabel}
               sunrise={sunrise}
-              sunriseCountdownMinutes={sunriseCountdownMinutes}
               cityLabel={appState.cityLabel}
+              calculationAuthority={calculationAuthority}
+              qiblaDistanceKm={qiblaDistanceKm}
               streak={appState.streak}
               restMode={appState.restMode}
               jumuahActive={jumuah}
               primaryTrap={appState.primaryTrap}
               snoozeCount={appState.snoozeCount}
               schedule={schedule}
-               currentIdx={prayerIdx}
-               nextIdx={prayerNextIdx}
-              progressPct={progressPct}
-              minutesRemaining={minutesRemaining}
+              currentIdx={currentIdx}
+              nextIdx={nextIdx}
+              selectedIdx={selectedPrayerIdx}
+              jumuahCheckin={jumuahCheckin}
+              progressPct={heroProgressPct}
+              nextCountdownSeconds={nextCountdownSeconds}
+              sunriseCountdownSeconds={sunriseCountdownSeconds}
+              fajrWindowOpen={fajrWindowOpen}
+              fajrClosed={fajrClosed}
               todayStatus={appState.todayStatus}
               nearestMosque={mosques[0] ?? null}
               mosqueRadius={mosqueRadius}
@@ -509,14 +535,19 @@ export function WaqtApp({ initialDemo }: { initialDemo: boolean }) {
                 if (appState.todayStatus[activePrayer.key].startsWith("done")) {
                   setOverlay("checkin");
                 } else {
-                  setSelectedMinutes(jumuah ? 45 : 10);
+                  setSelectedMinutes(targetMinutes);
                   setOverlay("takeover");
                 }
               }}
               onDemoClick={() => setShowIgDemo(true)}
               onOpenMosques={() => setMosquesOpen(true)}
               onResumeRest={handleToggleRestMode}
-               onPrayerTileClick={setSelectedPrayerIdx}
+              onPrayerTileClick={(idx) =>
+                setSelectedPrayerIdx((prev) =>
+                  prev === idx || idx === currentIdx ? null : idx
+                )
+              }
+              onClearSelection={() => setSelectedPrayerIdx(null)}
             />
           ) : tab === "stats" ? (
             <StatsTab
@@ -542,13 +573,7 @@ export function WaqtApp({ initialDemo }: { initialDemo: boolean }) {
               blockedApps={appState.blockedApps}
               cityLabel={appState.cityLabel}
               privacyState={appState}
-              onResetLocalData={() => {
-                if (window.confirm(t.resetData)) {
-                  updateState((prev) =>
-                    createFreshState({ ...prev, hasCompletedOnboarding: false })
-                  );
-                }
-              }}
+              onResetLocalData={handleResetLocalData}
               onSetLang={(lang: Locale) =>
                 updateState((prev) => ({ ...prev, lang }))
               }
@@ -606,7 +631,7 @@ export function WaqtApp({ initialDemo }: { initialDemo: boolean }) {
           <TakeoverOverlay
             lang={appState.lang}
             prayerName={activePrayerName}
-            jumuahActive={jumuah}
+            jumuahActive={jumuahCheckin && prayerIdx === 1}
             primaryTrap={appState.primaryTrap}
             snoozeCount={appState.snoozeCount}
             minutesRemaining={minutesRemaining}
@@ -651,7 +676,7 @@ export function WaqtApp({ initialDemo }: { initialDemo: boolean }) {
             gender={appState.gender}
             snoozeCount={appState.snoozeCount}
             alreadyLogged={appState.todayStatus[activePrayer.key].startsWith("done")}
-            jumuahActive={jumuah}
+            jumuahActive={jumuahCheckin && prayerIdx === 1}
             onLogPrayer={handleLogPrayer}
             onSnoozeMore={() => {
               updateState((prev) => ({
@@ -670,6 +695,7 @@ export function WaqtApp({ initialDemo }: { initialDemo: boolean }) {
             onGoToNow={() => {
               setOverlay(null);
               setShowIgDemo(false);
+              setSelectedPrayerIdx(null);
               setTab("now");
             }}
           />
@@ -688,7 +714,7 @@ export function WaqtApp({ initialDemo }: { initialDemo: boolean }) {
         />
 
         {/* Bottom Nav (3 Tabs) */}
-        {!showOnboarding && !showIgDemo && (
+        {!showOnboarding && !showIgDemo && overlay === null && (
           <nav
             aria-label="Primary"
             className="relative grid h-[calc(68px+env(safe-area-inset-bottom))] shrink-0 grid-cols-3 gap-2 border-t border-[var(--border)] bg-[var(--bg-phone)]/85 px-4 pb-[calc(12px+env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-xl"

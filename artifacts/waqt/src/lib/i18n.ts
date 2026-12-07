@@ -203,6 +203,7 @@ export interface Dictionary {
   privacyVault: string;
   exportData: string;
   resetData: string;
+  resetConfirm: string;
   // You Tab
   youEyebrow: string;
   youProfileName: string;
@@ -441,6 +442,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     privacyVault: "On-device privacy vault",
     exportData: "Export JSON",
     resetData: "Reset local data",
+    resetConfirm: "Delete all prayer history and preferences saved on this device? This cannot be undone.",
     youEyebrow: "Preferences & Care",
     youProfileName: "Preferences",
     youLang: "Language",
@@ -684,6 +686,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     privacyVault: "Brankas privasi di perangkat",
     exportData: "Ekspor JSON",
     resetData: "Hapus data lokal",
+    resetConfirm: "Hapus semua riwayat shalat dan preferensi yang tersimpan di perangkat ini? Tindakan ini tidak dapat dibatalkan.",
     youEyebrow: "Preferensi & Ibadah",
     youProfileName: "Preferensi",
     youLang: "Bahasa",
@@ -927,6 +930,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     privacyVault: "Peti privasi pada peranti",
     exportData: "Eksport JSON",
     resetData: "Tetapkan semula data",
+    resetConfirm: "Padam semua sejarah solat dan tetapan yang disimpan pada peranti ini? Tindakan ini tidak boleh dibatalkan.",
     youEyebrow: "Tetapan & Penjagaan",
     youProfileName: "Keutamaan",
     youLang: "Bahasa",
@@ -1170,6 +1174,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     privacyVault: "خزنة الخصوصية على الجهاز",
     exportData: "تصدير JSON",
     resetData: "إعادة ضبط البيانات",
+    resetConfirm: "حذف كل سجل الصلوات والتفضيلات المحفوظة على هذا الجهاز؟ لا يمكن التراجع عن ذلك.",
     youEyebrow: "الإعدادات والعناية",
     youProfileName: "التفضيلات",
     youLang: "اللغة",

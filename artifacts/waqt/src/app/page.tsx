@@ -1,5 +1,3 @@
-"use client";
-
 import { Link } from "wouter";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import {
@@ -38,6 +36,12 @@ export default function LandingPage() {
   const lang = store.lang;
   const theme = store.theme;
   const isRtl = lang === "ar";
+  const previewLabels = {
+    en: { takeover: "Takeover", download: "Download Android APK" },
+    id: { takeover: "Jeda Shalat", download: "Unduh APK Android" },
+    ms: { takeover: "Jeda Solat", download: "Muat Turun APK Android" },
+    ar: { takeover: "وقفة للصلاة", download: "تنزيل تطبيق أندرويد" },
+  }[lang];
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -170,21 +174,35 @@ export default function LandingPage() {
                 className="inline-flex min-h-10 items-center gap-2 px-1 text-xs font-medium text-[var(--text-muted)] underline decoration-[var(--border-strong)] underline-offset-4 transition hover:text-[var(--text)]"
               >
                 <Smartphone className="h-3.5 w-3.5 text-[var(--accent)]" />
-                <span>Download Android APK</span>
+                <span>{previewLabels.download}</span>
               </a>
             </div>
           </div>
 
           {/* Editorial Mini Phone Preview */}
           <div className="mx-auto w-full max-w-[360px]">
+            <div className="mb-3 grid grid-cols-2 gap-1 rounded-full border border-[var(--border)] bg-[var(--bg-card)] p-1">
+              {(["takeover", "arc"] as const).map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  data-testid={`button-preview-${mode}`}
+                  aria-pressed={previewMode === mode}
+                  onClick={() => setPreviewMode(mode)}
+                  className={`min-h-10 rounded-full px-3 text-xs font-semibold transition ${previewMode === mode ? "bg-[var(--accent-soft)] text-[var(--accent)]" : "text-[var(--text-muted)]"}`}
+                >
+                  {mode === "takeover" ? previewLabels.takeover : t.sunArcLabel}
+                </button>
+              ))}
+            </div>
             <div className="relative overflow-hidden rounded-[40px] border-[7px] border-[#504b43] bg-[var(--bg-phone)] p-4 shadow-[0_32px_80px_rgba(0,0,0,.42),inset_0_1px_2px_rgba(255,255,255,.4)]">
               <div className="pointer-events-none absolute -top-16 left-1/2 h-48 w-48 -translate-x-1/2 rounded-full bg-[var(--accent-glow)] blur-3xl" />
 
               <div className="relative flex items-center justify-between text-[11px] font-mono-num">
-                <button type="button" onClick={() => setPreviewMode(previewMode === "takeover" ? "arc" : "takeover")} className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-[var(--accent-glow)] bg-[var(--accent-soft)] px-2.5 py-1 text-[var(--accent)]">
+                <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-[var(--accent-glow)] bg-[var(--accent-soft)] px-2.5 py-1 text-[var(--accent)]">
                   <Lock className="h-3 w-3" />
                   {previewMode === "takeover" ? t.takeoverLocked : t.sunArcLabel}
-                </button>
+                </span>
                 <span className="ltr-num text-[var(--text-muted)]">
                   {PRAYER_NAMES[lang].zuhur}
                 </span>

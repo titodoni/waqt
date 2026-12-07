@@ -1,5 +1,3 @@
-"use client";
-
 import { useState } from "react";
 import { Clock, History, MoonStar, Shield } from "lucide-react";
 import { DICTIONARY, Locale, PRAYER_NAMES, PrayerKey } from "@/lib/i18n";

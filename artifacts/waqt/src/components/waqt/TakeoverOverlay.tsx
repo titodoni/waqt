@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useRef, useState } from "react";
 import { BellOff, BookOpen, Lock, MapPin } from "lucide-react";
 import { DICTIONARY, Locale, TAKEOVER_SCRIPTURES } from "@/lib/i18n";
