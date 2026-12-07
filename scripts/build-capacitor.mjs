@@ -18,6 +18,11 @@ try {
     stdio: "inherit",
     env: { ...process.env, CAPACITOR_BUILD: "1" },
   });
+  // Never bundle the downloadable APK inside itself
+  const outDownloads = path.join(root, "out", "downloads");
+  if (fs.existsSync(outDownloads)) {
+    fs.rmSync(outDownloads, { recursive: true, force: true });
+  }
 } finally {
   if (fs.existsSync(tmpApiDir)) {
     if (fs.existsSync(apiDir)) {

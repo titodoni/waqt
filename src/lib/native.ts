@@ -34,6 +34,10 @@ export interface WaqtGuardPlugin {
   openAccessibilitySettings(): Promise<void>;
   openBatterySettings(): Promise<void>;
   setDemoForceWindow(options: { enabled: boolean }): Promise<{ enabled: boolean }>;
+  scheduleTestAdhan(options: {
+    delaySeconds: number;
+    prayerLabel?: string;
+  }): Promise<{ scheduled: boolean; delaySeconds: number }>;
 }
 
 export const WaqtGuard = registerPlugin<WaqtGuardPlugin>("WaqtGuard");

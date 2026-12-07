@@ -314,31 +314,54 @@ export function YouTab({
             </button>
           </div>
 
-          <div className="mt-2.5 flex items-center justify-between border-t border-[var(--border)] pt-2.5">
-            <div>
-              <div className="text-xs font-semibold">Demo Mode: Force Window</div>
-              <div className="text-[10.5px] text-[var(--text-muted)]">
-                Block IG/TikTok right now for demo video
-              </div>
-            </div>
+          <div className="mt-2.5 space-y-2 border-t border-[var(--border)] pt-2.5">
             <button
               type="button"
               onClick={() => {
-                const next = !perms.demoForceWindow;
-                WaqtGuard.setDemoForceWindow({ enabled: next })
-                  .then((res) =>
-                    setPerms((p) => ({ ...p, demoForceWindow: res.enabled }))
+                WaqtGuard.scheduleTestAdhan({
+                  delaySeconds: 10,
+                  prayerLabel: "Dhuhr · Adhan",
+                })
+                  .then(() =>
+                    setPerms((p) => ({ ...p, demoForceWindow: true }))
                   )
-                  .catch(() => {});
+                  .catch(() => {
+                    WaqtGuard.openOverlaySettings().catch(() => {});
+                  });
               }}
-              className={`min-h-9 rounded-full border px-3 py-1 text-[11px] font-semibold ${
-                perms.demoForceWindow
-                  ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text)]"
-                  : "border-[var(--border)] bg-[var(--bg-pill)] text-[var(--text-muted)]"
-              }`}
+              className="w-full min-h-11 rounded-xl bg-[var(--accent)] px-3 py-2.5 text-xs font-bold text-[#0a0a0c] transition hover:opacity-95"
             >
-              {perms.demoForceWindow ? "On" : "Off"}
+              Test on Real IG (Adhan in 10s)
             </button>
+            <p className="text-[10.5px] leading-relaxed text-[var(--text-muted)]">
+              Tap above, then immediately open real Instagram or TikTok and start scrolling. In 10s, waqt. will lock your screen over the live feed.
+            </p>
+            <div className="flex items-center justify-between pt-1">
+              <div>
+                <div className="text-xs font-semibold">Force Prayer Window Now</div>
+                <div className="text-[10.5px] text-[var(--text-muted)]">
+                  Keep IG/TikTok blocked until turned off
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  const next = !perms.demoForceWindow;
+                  WaqtGuard.setDemoForceWindow({ enabled: next })
+                    .then((res) =>
+                      setPerms((p) => ({ ...p, demoForceWindow: res.enabled }))
+                    )
+                    .catch(() => {});
+                }}
+                className={`min-h-9 rounded-full border px-3 py-1 text-[11px] font-semibold ${
+                  perms.demoForceWindow
+                    ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text)]"
+                    : "border-[var(--border)] bg-[var(--bg-pill)] text-[var(--text-muted)]"
+                }`}
+              >
+                {perms.demoForceWindow ? "On" : "Off"}
+              </button>
+            </div>
           </div>
         </div>
       )}
