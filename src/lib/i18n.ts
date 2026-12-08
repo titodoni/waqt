@@ -121,8 +121,26 @@ export interface Dictionary {
   tagline: string;
   subcopy: string;
   launchApp: string;
-  tryDemo: string;
-  apkBadge: string;
+  optionsEyebrow: string;
+  optionDemoTitle: string;
+  optionDemoBody: string;
+  optionDemoCta: string;
+  optionApkTitle: string;
+  optionApkBody: string;
+  optionApkCta: string;
+  optionVideoTitle: string;
+  optionVideoBody: string;
+  optionVideoCta: string;
+  optionVideoSoon: string;
+  honestScope: string;
+  setupTitle: string;
+  setupSteps: string[];
+  expoNote: string;
+  themeToggle: string;
+  previewLabel: string;
+  previewLocation: string;
+  previewMosque: string;
+  previewPrayed: string;
   antiRiyaaPill: string;
   buildathonPill: string;
   // Landing Sunnah Section
@@ -303,9 +321,27 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     tagline: "Stop the scroll. Make the prayer.",
     subcopy:
       "A calm distraction-breaker built around the 5 daily prayers. Strictly private between you and Allah — zero leaderboards, zero noise.",
-    launchApp: "Launch Live Web App",
-    tryDemo: "Try IG Interruption Demo",
-    apkBadge: "Android APK (Phase 2)",
+    launchApp: "Try the web demo",
+    optionsEyebrow: "Choose how to try waqt.",
+    optionDemoTitle: "Web demo",
+    optionDemoBody: "A browser simulation of the Adhan interruption. Works on any phone or laptop, no sign-in.",
+    optionDemoCta: "Open web demo",
+    optionApkTitle: "Android app",
+    optionApkBody: "Real blocking over Instagram, TikTok, YouTube and X when the Adhan window opens. Setup takes about 2 minutes.",
+    optionApkCta: "Download APK",
+    optionVideoTitle: "Demo video",
+    optionVideoBody: "See it block a real Instagram on a real phone (under 4 minutes).",
+    optionVideoCta: "Watch video",
+    optionVideoSoon: "Coming soon",
+    honestScope: "The web demo only simulates the interruption. Real blocking works on Android only. waqt. sees which app is open, never your messages or screen.",
+    setupTitle: "Installing the Android app",
+    setupSteps: ["Download waqt.apk and open it. If Android or Play Protect warns about an unknown app, choose Install anyway.", "Open App Info, tap ⋮ and choose Allow restricted settings (Android 13 and later).", "Turn on Display over other apps for waqt.", "Turn on waqt. Prayer Guard in Accessibility, and set Battery to Unrestricted."],
+    expoNote: "Developer preview (Expo Go)",
+    themeToggle: "Toggle theme",
+    previewLabel: "Preview",
+    previewLocation: "Jakarta · ref",
+    previewMosque: "Nearby mosques · OpenStreetMap",
+    previewPrayed: "2/5 prayed today",
     antiRiyaaPill: "Anti-Riyaa · Private Only",
     buildathonPill: "Ramadan Global Buildathon 2026",
     sunnahEyebrow: "Grounded in Sunnah · Zero Guilt",
@@ -313,23 +349,23 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     sunnahCards: [
       {
         cite: "Sahih al-Bukhari 527",
-        title: "First Call (+30)",
-        body: "Praying right when the window opens beats delaying.",
+        title: "First Call",
+        body: "Praying as the window opens is among the most beloved deeds.",
       },
       {
         cite: "Sahih al-Bukhari 645",
-        title: "Jama'ah (×2.7)",
-        body: "Reflects the 27-degree virtue of praying in congregation.",
+        title: "Jama'ah",
+        body: "Prayer in congregation is 27 levels above praying alone.",
       },
       {
         cite: "Muslim 666 · Abi Dawud 567",
-        title: "Place Nuance (+15)",
-        body: "Masjid top bonus for Brothers; Home full bonus for Sisters.",
+        title: "Place Nuance",
+        body: "The masjid is encouraged for brothers; home is fully honoured for sisters.",
       },
       {
         cite: "Sahih Muslim 656",
-        title: "Night Guard (+10)",
-        body: "Extra consistency boost for Fajr and Isha in congregation.",
+        title: "Night Guard",
+        body: "Isha and Fajr in congregation carry a special virtue.",
       },
     ],
     footerNote: "Built for Ramadan Global Buildathon 2026 (Productivity Track).",
@@ -365,7 +401,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     loggedBadge: "Logged ✓",
     nextLabel: "Next",
     windowEndsIn: (m) => `Next prayer in ${m}m`,
-    lockIn: "Lock In & Pray",
+    lockIn: "Enter Prayer",
     retest: "Update Check-In",
     demoTitle: (trap) => `Simulate ${trap} Interruption`,
     demoSub: "See the full-screen scroll-breaker in action",
@@ -497,7 +533,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       "Secular apps turn habits into public clout. Waqt removes squads and score-sharing so worship stays private between you and Allah.",
     landingPillar3Title: "Built with Islamic Nuance",
     landingPillar3Body:
-      "Brother & Sister Sunnah scoring, Rest/Excused Mode, Friday Jumu'ah focus, 500m mosques, Qibla compass, and 4 languages with Arabic RTL.",
+      "Brother & Sister nuance, Rest/Excused Mode, Friday Jumu'ah focus, nearby mosques, Qibla compass, and 4 languages with Arabic RTL.",
     homeNav: "Home",
     igDemoBtn: "IG Demo",
     onboardingBtn: "Onboarding",
@@ -516,9 +552,27 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     tagline: "Hentikan scroll. Tegakkan shalat.",
     subcopy:
       "Pemutus distraksi yang tenang untuk menjaga 5 waktu shalat. Sepenuhnya privat antara dirimu dan Allah — tanpa papan peringkat.",
-    launchApp: "Buka Aplikasi Web",
-    tryDemo: "Coba Simulasi Interupsi IG",
-    apkBadge: "APK Android (Tahap 2)",
+    launchApp: "Coba demo web",
+    optionsEyebrow: "Pilih cara mencoba waqt.",
+    optionDemoTitle: "Demo web",
+    optionDemoBody: "Simulasi interupsi Adzan di browser. Jalan di ponsel atau laptop apa pun, tanpa login.",
+    optionDemoCta: "Buka demo web",
+    optionApkTitle: "Aplikasi Android",
+    optionApkBody: "Pemblokiran sungguhan untuk Instagram, TikTok, YouTube, dan X saat waktu Adzan tiba. Pengaturan sekitar 2 menit.",
+    optionApkCta: "Unduh APK",
+    optionVideoTitle: "Video demo",
+    optionVideoBody: "Lihat waqt. memblokir Instagram sungguhan di ponsel sungguhan (kurang dari 4 menit).",
+    optionVideoCta: "Tonton video",
+    optionVideoSoon: "Segera hadir",
+    honestScope: "Demo web hanya mensimulasikan interupsi. Pemblokiran sungguhan hanya di Android. waqt. hanya tahu aplikasi mana yang terbuka, tidak pernah pesan atau layar Anda.",
+    setupTitle: "Memasang aplikasi Android",
+    setupSteps: ["Unduh waqt.apk lalu buka. Jika Android atau Play Protect memperingatkan aplikasi tidak dikenal, pilih Tetap instal.", "Buka Info Aplikasi, ketuk ⋮ lalu pilih Izinkan pengaturan terbatas (Android 13 ke atas).", "Aktifkan Tampilkan di atas aplikasi lain untuk waqt.", "Aktifkan waqt. Prayer Guard di Aksesibilitas, lalu atur Baterai ke Tanpa batasan."],
+    expoNote: "Pratinjau developer (Expo Go)",
+    themeToggle: "Ganti tema",
+    previewLabel: "Pratinjau",
+    previewLocation: "Jakarta · acuan",
+    previewMosque: "Masjid terdekat · OpenStreetMap",
+    previewPrayed: "2/5 tertunaikan hari ini",
     antiRiyaaPill: "Anti-Riya · Privat",
     buildathonPill: "Ramadan Global Buildathon 2026",
     sunnahEyebrow: "Berlandaskan Sunnah · Tanpa Rasa Bersalah",
@@ -526,23 +580,23 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     sunnahCards: [
       {
         cite: "Sahih al-Bukhari 527",
-        title: "Awal Waktu (+30)",
+        title: "Awal Waktu",
         body: "Shalat segera saat adzan masuk jauh lebih utama daripada menunda.",
       },
       {
         cite: "Sahih al-Bukhari 645",
-        title: "Berjamaah (×2.7)",
+        title: "Berjamaah",
         body: "Mencerminkan keutamaan 27 derajat shalat berjamaah.",
       },
       {
         cite: "Muslim 666 · Abi Dawud 567",
-        title: "Nuansa Tempat (+15)",
-        body: "Masjid/Musholla utama bagi Ikhwan; Rumah bernilai penuh bagi Akhwat.",
+        title: "Nuansa Tempat",
+        body: "Masjid/Musholla dianjurkan bagi Ikhwan; rumah tetap utama bagi Akhwat.",
       },
       {
         cite: "Sahih Muslim 656",
-        title: "Penjaga Malam (+10)",
-        body: "Tambahan konsistensi untuk Subuh dan Isya berjamaah.",
+        title: "Penjaga Malam",
+        body: "Keutamaan khusus untuk Subuh dan Isya berjamaah.",
       },
     ],
     footerNote: "Dibangun untuk Ramadan Global Buildathon 2026 (Kategori Produktivitas).",
@@ -578,7 +632,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     loggedBadge: "Tercatat ✓",
     nextLabel: "Berikutnya",
     windowEndsIn: (m) => `Waktu berikutnya dalam ${m}m`,
-    lockIn: "Kunci & Shalat",
+    lockIn: "Masuk Waktu Shalat",
     retest: "Perbarui Catatan",
     demoTitle: (trap) => `Simulasi Interupsi ${trap}`,
     demoSub: "Lihat layar pemutus scroll bekerja langsung",
@@ -710,7 +764,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       "Tanpa pamer skor atau leaderboard. Ibadah adalah urusan pribadi antara dirimu dan Allah.",
     landingPillar3Title: "Fikih & Konteks Nyata",
     landingPillar3Body:
-      "Nuansa hitungan Ikhwan & Akhwat, Mode Udzur, mode Jumat otomatis, masjid/musholla 500m, kompas kiblat, dan 4 bahasa termasuk Arab RTL.",
+      "Nuansa Ikhwan & Akhwat, Mode Udzur, mode Jumat otomatis, masjid/musholla terdekat, kompas kiblat, dan 4 bahasa termasuk Arab RTL.",
     homeNav: "Beranda",
     igDemoBtn: "Demo IG",
     onboardingBtn: "Pengaturan Awal",
@@ -729,9 +783,27 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     tagline: "Hentikan tatalan. Dirikan solat.",
     subcopy:
       "Pemutus gangguan yang tenang untuk menjaga 5 waktu solat. Sepenuhnya peribadi antara anda dan Allah — tiada papan pendahulu.",
-    launchApp: "Buka Aplikasi Web",
-    tryDemo: "Cuba Simulasi Gangguan IG",
-    apkBadge: "APK Android (Fasa 2)",
+    launchApp: "Cuba demo web",
+    optionsEyebrow: "Pilih cara mencuba waqt.",
+    optionDemoTitle: "Demo web",
+    optionDemoBody: "Simulasi gangguan Azan dalam pelayar. Berfungsi pada telefon atau komputer riba, tanpa log masuk.",
+    optionDemoCta: "Buka demo web",
+    optionApkTitle: "Aplikasi Android",
+    optionApkBody: "Penyekatan sebenar untuk Instagram, TikTok, YouTube dan X apabila waktu Azan tiba. Persediaan kira-kira 2 minit.",
+    optionApkCta: "Muat turun APK",
+    optionVideoTitle: "Video demo",
+    optionVideoBody: "Lihat waqt. menyekat Instagram sebenar pada telefon sebenar (kurang 4 minit).",
+    optionVideoCta: "Tonton video",
+    optionVideoSoon: "Akan datang",
+    honestScope: "Demo web hanya mensimulasikan gangguan. Penyekatan sebenar hanya di Android. waqt. hanya tahu aplikasi mana yang dibuka, tidak pernah mesej atau skrin anda.",
+    setupTitle: "Memasang aplikasi Android",
+    setupSteps: ["Muat turun waqt.apk dan buka. Jika Android atau Play Protect memberi amaran aplikasi tidak dikenali, pilih Pasang juga.", "Buka Maklumat Apl, ketik ⋮ dan pilih Benarkan tetapan terhad (Android 13 ke atas).", "Hidupkan Paparan di atas apl lain untuk waqt.", "Hidupkan waqt. Prayer Guard dalam Kebolehcapaian, dan tetapkan Bateri kepada Tanpa had."],
+    expoNote: "Pratonton pembangun (Expo Go)",
+    themeToggle: "Tukar tema",
+    previewLabel: "Pratonton",
+    previewLocation: "Jakarta · rujukan",
+    previewMosque: "Masjid berdekatan · OpenStreetMap",
+    previewPrayed: "2/5 ditunaikan hari ini",
     antiRiyaaPill: "Anti-Riya · Peribadi",
     buildathonPill: "Ramadan Global Buildathon 2026",
     sunnahEyebrow: "Berpandukan Sunnah · Tanpa Rasa Bersalah",
@@ -739,23 +811,23 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     sunnahCards: [
       {
         cite: "Sahih al-Bukhari 527",
-        title: "Awal Waktu (+30)",
+        title: "Awal Waktu",
         body: "Mendirikan solat sebaik masuk waktu lebih utama daripada melengahkannya.",
       },
       {
         cite: "Sahih al-Bukhari 645",
-        title: "Berjemaah (×2.7)",
+        title: "Berjemaah",
         body: "Mencerminkan kelebihan 27 darjat solat secara berjemaah.",
       },
       {
         cite: "Muslim 666 · Abi Dawud 567",
-        title: "Nuansa Tempat (+15)",
-        body: "Masjid/Surau utama untuk Muslimin; Rumah penuh untuk Muslimat.",
+        title: "Nuansa Tempat",
+        body: "Masjid/Surau digalakkan untuk Muslimin; rumah tetap utama untuk Muslimat.",
       },
       {
         cite: "Sahih Muslim 656",
-        title: "Penjaga Malam (+10)",
-        body: "Tambahan konsistensi untuk solat Subuh dan Isyak berjemaah.",
+        title: "Penjaga Malam",
+        body: "Kelebihan khas untuk solat Subuh dan Isyak berjemaah.",
       },
     ],
     footerNote: "Dibina untuk Ramadan Global Buildathon 2026 (Trek Produktiviti).",
@@ -791,7 +863,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     loggedBadge: "Direkod ✓",
     nextLabel: "Seterusnya",
     windowEndsIn: (m) => `Waktu seterusnya dalam ${m}m`,
-    lockIn: "Kunci & Solat",
+    lockIn: "Mulakan Solat",
     retest: "Kemas Kini Rekod",
     demoTitle: (trap) => `Simulasi Gangguan ${trap}`,
     demoSub: "Lihat skrin pemutus tatalan beraksi",
@@ -923,7 +995,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       "Tiada kongsi skor atau perbandingan sosial. Ibadah kekal rahsia antara anda dan Allah.",
     landingPillar3Title: "Reka Bentuk Mesra Sunnah",
     landingPillar3Body:
-      "Kiraan Muslimin & Muslimat, Mod Uzur, mod Jumaat automatik, masjid/surau 500m, kompas kiblat, dan 4 bahasa.",
+      "Nuansa Muslimin & Muslimat, Mod Uzur, mod Jumaat automatik, masjid/surau berdekatan, kompas kiblat, dan 4 bahasa.",
     homeNav: "Utama",
     igDemoBtn: "Demo IG",
     onboardingBtn: "Tetapan Awal",
@@ -942,9 +1014,27 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     tagline: "أوقف التصفح. أقم الصلاة.",
     subcopy:
       "تطبيق هادئ يقطع التشتت عند دخول وقت الصلاة. خصوصية تامة بينك وبين الله — بلا مفاخرة ولا قوائم متصدرين.",
-    launchApp: "افتح تطبيق الويب",
-    tryDemo: "جرّب محاكاة التذكير",
-    apkBadge: "تطبيق أندرويد (المرحلة ٢)",
+    launchApp: "جرّب العرض على الويب",
+    optionsEyebrow: "اختر طريقة تجربة waqt.",
+    optionDemoTitle: "العرض على الويب",
+    optionDemoBody: "محاكاة لمقاطعة الأذان داخل المتصفح. تعمل على أي هاتف أو حاسوب دون تسجيل دخول.",
+    optionDemoCta: "افتح العرض",
+    optionApkTitle: "تطبيق أندرويد",
+    optionApkBody: "حظر فعلي لإنستغرام وتيك توك ويوتيوب وإكس عند دخول وقت الأذان. الإعداد يستغرق نحو دقيقتين.",
+    optionApkCta: "نزّل APK",
+    optionVideoTitle: "فيديو العرض",
+    optionVideoBody: "شاهد waqt. يحظر إنستغرام حقيقيًا على هاتف حقيقي (أقل من ٤ دقائق).",
+    optionVideoCta: "شاهد الفيديو",
+    optionVideoSoon: "قريبًا",
+    honestScope: "العرض على الويب يحاكي المقاطعة فقط. الحظر الفعلي يعمل على أندرويد فقط. يعرف waqt. أي تطبيق مفتوح، ولا يرى رسائلك أو شاشتك أبدًا.",
+    setupTitle: "تثبيت تطبيق أندرويد",
+    setupSteps: ["نزّل waqt.apk وافتحه. إذا حذّرك أندرويد أو Play Protect من تطبيق غير معروف فاختر التثبيت على أي حال.", "افتح معلومات التطبيق، واضغط ⋮ ثم اختر السماح بالإعدادات المقيّدة (أندرويد ١٣ فأحدث).", "فعّل العرض فوق التطبيقات الأخرى لـ waqt.", "فعّل waqt. Prayer Guard في خدمات تسهيل الاستخدام، واجعل البطارية بلا قيود."],
+    expoNote: "معاينة للمطورين (Expo Go)",
+    themeToggle: "تبديل السمة",
+    previewLabel: "معاينة",
+    previewLocation: "جاكرتا · مرجعي",
+    previewMosque: "المساجد القريبة · OpenStreetMap",
+    previewPrayed: "صُلّيت ٢ من ٥ اليوم",
     antiRiyaaPill: "بلا رياء · خصوصية تامة",
     buildathonPill: "هاكاثون رمضان العالمي ٢٠٢٦",
     sunnahEyebrow: "مبني على السنة · بلا لوم",
@@ -952,23 +1042,23 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     sunnahCards: [
       {
         cite: "صحيح البخاري ٥٢٧",
-        title: "أول الوقت (+٣٠)",
+        title: "أول الوقت",
         body: "الصلاة عند دخول وقتها أحب الأعمال من تأخيرها.",
       },
       {
         cite: "صحيح البخاري ٦٤٥",
-        title: "صلاة الجماعة (×٢.٧)",
-        body: "تقديراً لفضل صلاة الجماعة بسبع وعشرين درجة.",
+        title: "صلاة الجماعة",
+        body: "صلاة الجماعة تفضل صلاة الفذ بسبع وعشرين درجة.",
       },
       {
         cite: "مسلم ٦٦٦ · أبو داود ٥٦٧",
-        title: "مراعاة المكان (+١٥)",
-        body: "المسجد للرجال والبيت للنساء بنقاط كاملة منصفة.",
+        title: "مراعاة المكان",
+        body: "المسجد مستحب للرجال، وصلاة المرأة في بيتها خير لها.",
       },
       {
         cite: "صحيح مسلم ٦٥٦",
-        title: "حراسة الليل (+١٠)",
-        body: "تشجيع إضافي لصلاة الفجر والعشاء في جماعة.",
+        title: "حراسة الليل",
+        body: "لصلاة العشاء والفجر في جماعة فضل خاص.",
       },
     ],
     footerNote: "صُمم لمسابقة هاكاثون رمضان ٢٠٢٦ (مسار الإنتاجية).",
@@ -1004,7 +1094,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     loggedBadge: "تم التسجيل ✓",
     nextLabel: "التالي",
     windowEndsIn: (m) => `الصلاة التالية بعد ${m} د`,
-    lockIn: "ابدأ الصلاة الآن",
+    lockIn: "ابدأ الصلاة",
     retest: "تحديث السجل",
     demoTitle: (trap) => `تجربة إيقاف ${trap}`,
     demoSub: "شاهد شاشة التذكير أثناء التصفح",
@@ -1131,7 +1221,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       "لا مشاركة للأرقام ولا منافسة على الطاعات. عبادتك تبقى سراً بينك وبين الله.",
     landingPillar3Title: "تفاصيل تراعي الفقه",
     landingPillar3Body:
-      "احتساب يراعي الرجال والنساء، وضع العذر، وضع الجمعة، مساجد ٥٠٠م، بوصلة القبلة، و٤ لغات.",
+      "مراعاة أحوال الرجال والنساء، وضع العذر، وضع الجمعة، المساجد القريبة، بوصلة القبلة، و٤ لغات.",
     homeNav: "الرئيسية",
     igDemoBtn: "تجربة IG",
     onboardingBtn: "الإعداد",
