@@ -97,7 +97,8 @@ export default function LandingPage() {
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-3.5">
           <Link
             href="/"
-            className="font-editorial text-3xl leading-none tracking-tight text-[var(--text)]"
+            dir="ltr"
+            className="inline-block font-editorial text-3xl leading-none tracking-tight text-[var(--text)]"
           >
             waqt.
           </Link>
@@ -245,7 +246,10 @@ export default function LandingPage() {
 
               {/* App Header */}
               <div className="relative flex items-center justify-between gap-2">
-                <span className="font-editorial text-2xl leading-none tracking-tight text-[var(--text)]">
+                <span
+                  dir="ltr"
+                  className="inline-block font-editorial text-2xl leading-none tracking-tight text-[var(--text)]"
+                >
                   waqt<span className="text-[var(--accent)]">.</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-2.5 py-1 font-mono-num text-[10.5px] text-[var(--text-muted)]">
@@ -440,7 +444,7 @@ export default function LandingPage() {
       <footer className="border-t border-[var(--border)] bg-[var(--bg-panel)]">
         <div className="mx-auto flex max-w-5xl flex-col items-start justify-between gap-4 px-5 py-6 sm:flex-row sm:items-center">
           <div className="text-xs text-[var(--text-muted)]">
-            <span className="font-editorial text-lg text-[var(--text)]">
+            <span dir="ltr" className="inline-block font-editorial text-lg text-[var(--text)]">
               waqt.
             </span>{" "}
             · {t.footerNote}
