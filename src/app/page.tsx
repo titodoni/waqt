@@ -183,16 +183,6 @@ export default function LandingPage() {
               </a>
 
               <a
-                href={`${WEB_DEMO_URL}/scroll`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-card)] px-5 py-3.5 text-sm font-semibold text-[var(--text)] transition hover:border-[var(--accent)]"
-              >
-                <span>{t.igDemoBtn}</span>
-                <ArrowRight className="h-4 w-4 text-[var(--accent)] rtl:rotate-180" />
-              </a>
-
-              <a
                 href={APK_URL}
                 target="_blank"
                 rel="noopener noreferrer"
