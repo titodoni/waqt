@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy · waqt. Prayer Guard",
+  title: "Privacy Policy · waqt. Prayer Times & Focus",
   description:
     "waqt. has no accounts, no ads and no analytics. What you log stays on your phone.",
 };
@@ -28,7 +28,7 @@ export default function PrivacyPage() {
         waqt<span className="text-[var(--accent)]">.</span> Privacy Policy
       </h1>
       <p className="mt-3 text-sm text-[var(--text-muted)]">
-        Effective December 10, 2026 · App: waqt. Prayer Guard (<code>id.waqt.app</code>)
+        Effective December 10, 2026 · App: waqt. Prayer Times & Focus (<code>id.waqt.app</code>)
         <br />
         Developer: AOS Studio (titodoni) · Contact:{" "}
         <a className="text-[var(--accent)] underline" href={`mailto:${EMAIL}`}>
