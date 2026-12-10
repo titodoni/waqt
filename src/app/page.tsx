@@ -438,6 +438,12 @@ export default function LandingPage() {
               waqt.
             </span>{" "}
             · {t.footerNote}
+            <div dir="ltr" className="mt-1.5 text-start">
+              © 2026 AOS Studio · by titodoni ·{" "}
+              <Link href="/privacy" className="underline underline-offset-4 hover:text-[var(--accent)]">
+                {t.privacyLink}
+              </Link>
+            </div>
           </div>
           <button
             type="button"

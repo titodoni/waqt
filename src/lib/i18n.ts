@@ -148,6 +148,7 @@ export interface Dictionary {
   sunnahHeading: string;
   sunnahCards: { cite: string; title: string; body: string }[];
   footerNote: string;
+  privacyLink: string;
   inviteCopied: string;
   // Onboarding
   onbStartBtn: string;
@@ -369,6 +370,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       },
     ],
     footerNote: "Built for Ramadan Global Buildathon 2026 (Productivity Track).",
+    privacyLink: "Privacy Policy",
     inviteCopied: "Invite link copied!",
     onbStartBtn: "Start Private Setup",
     onbStep2Eyebrow: "Step 2 of 3 · Setup",
@@ -600,6 +602,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       },
     ],
     footerNote: "Dibangun untuk Ramadan Global Buildathon 2026 (Kategori Produktivitas).",
+    privacyLink: "Kebijakan Privasi",
     inviteCopied: "Tautan undangan disalin!",
     onbStartBtn: "Mulai Pengaturan Privat",
     onbStep2Eyebrow: "Langkah 2 dari 3 · Pengaturan",
@@ -831,6 +834,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       },
     ],
     footerNote: "Dibina untuk Ramadan Global Buildathon 2026 (Trek Produktiviti).",
+    privacyLink: "Dasar Privasi",
     inviteCopied: "Pautan jemputan disalin!",
     onbStartBtn: "Mulakan Tetapan Peribadi",
     onbStep2Eyebrow: "Langkah 2 daripada 3 · Tetapan",
@@ -1062,6 +1066,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       },
     ],
     footerNote: "صُمم لمسابقة هاكاثون رمضان ٢٠٢٦ (مسار الإنتاجية).",
+    privacyLink: "سياسة الخصوصية",
     inviteCopied: "تم نسخ رابط الدعوة!",
     onbStartBtn: "ابدأ الإعداد الخاص",
     onbStep2Eyebrow: "الخطوة ٢ من ٣ · الإعداد",
