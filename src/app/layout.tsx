@@ -40,9 +40,9 @@ const ibmPlexArabic = IBM_Plex_Sans_Arabic({
 });
 
 export const metadata: Metadata = {
-  title: "waqt. — Stop the scroll. Make the prayer.",
+  title: "waqt. — Prayer Times & Focus",
   description:
-    "A private, anti-riyaa prayer-on-time distraction blocker. Break doomscrolling when the Adhan calls, lock in with Khushu, and track your consistency privately.",
+    "Prayer times, Qibla, nearby masjid, and a calm pause over distracting apps at every adhan. Free, private by design, no accounts, no ads.",
   manifest: "/manifest.json",
   icons: {
     icon: [

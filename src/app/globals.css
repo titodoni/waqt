@@ -146,3 +146,11 @@ select:focus-visible,
 .animate-breathe {
   animation: breathe 5s ease-in-out infinite;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-shake,
+  .animate-breathe {
+    animation: none !important;
+  }
+}

@@ -18,8 +18,10 @@
 /out/
 /.cap-tmp-api/
 
-# capacitor android build tree (compiled APK is served from /public/downloads/waqt.apk)
+# capacitor android build tree & legacy bundled artifacts
 /android/
+/artifacts/
+/lib/
 
 # production
 /build

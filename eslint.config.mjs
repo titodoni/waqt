@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "android/**",
+    "artifacts/**",
+    "lib/**",
     ".cap-tmp-api/**",
     "next-env.d.ts",
   ]),
