@@ -73,24 +73,30 @@ export default function PrivacyPage() {
         </p>
       </Section>
 
-      <Section title="Accessibility Service and overlay">
+      <Section title="Usage Access and prayer pause">
         <p>
-          To show the prayer pause, waqt. uses an Android Accessibility Service. It reads{" "}
-          <b className="text-[var(--text)]">only the package name of the app in front</b> and is
-          declared with <code>canRetrieveWindowContent=&quot;false&quot;</code>, so it cannot read
-          text, messages, passwords or anything on screen. It does not click, type or change
-          anything. The package name is compared on the device with your chosen list and is never
-          stored or sent. The &quot;display over other apps&quot; permission is used only to draw
-          the pause. You can switch both off in Android Settings at any time.
+          To show the prayer pause when you open a distracting app during a prayer window, waqt.
+          uses Android&apos;s <b className="text-[var(--text)]">Usage Access</b> (
+          <code>PACKAGE_USAGE_STATS</code>) — <b className="text-[var(--text)]">not</b> an
+          Accessibility Service. It checks{" "}
+          <b className="text-[var(--text)]">only the package name of the app in front</b> during
+          active prayer windows and stops automatically outside prayer times. It cannot read text,
+          messages, passwords or anything on screen, and it launches its own full-screen pause
+          screen instead of drawing a floating overlay over other apps (&quot;display over other
+          apps&quot; is used only so Android permits launching the pause screen from the
+          background). The foreground app name is checked on the device in memory and is never
+          stored or sent. You can switch both off in Android Settings at any time.
         </p>
       </Section>
 
       <Section title="Permissions">
         <p>
-          Location (prayer times, Qibla, nearby masjid), notifications and exact alarms (reminders
-          at the adhan time), foreground service (keeps the guard running), battery optimization
-          exemption (optional, so the system does not stop the guard), boot completed (restores
-          reminders), vibration.
+          Location (prayer times, Qibla, nearby masjid), Usage Access and Display over other apps
+          (detects chosen apps during prayer windows and opens the prayer pause), notifications and
+          exact alarms (reminders at the adhan time and waking Prayer Guard at prayer time),
+          foreground service (runs only during active prayer windows), battery optimization
+          exemption (optional, so the system does not delay prayer windows), boot completed
+          (restores reminders), vibration.
         </p>
       </Section>
 
@@ -103,8 +109,9 @@ export default function PrivacyPage() {
 
       <Section title="Your choices">
         <p>
-          Deny or revoke location, notification and accessibility access in Android Settings. Delete
-          everything by uninstalling or clearing app storage.
+          Deny or revoke location, notification, usage access, and display-over-other-apps
+          permissions in Android Settings. Delete everything by uninstalling or clearing app
+          storage.
         </p>
       </Section>
 
