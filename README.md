@@ -29,6 +29,7 @@ Open `http://127.0.0.1:3000`.
 
 ## Tools, Data & Credits
 - **Framework:** Next.js (App Router), React, TypeScript, Tailwind CSS, Lucide Icons.
-- **Prayer Times:** [Aladhan API](https://aladhan.com/prayer-times-api) via `/api/prayers` (with local Jakarta fallback).
-- **Nearby Mosques:** [OpenStreetMap Overpass API](https://overpass-api.de/) via cached `/api/mosques` (500m / 1km radius with fallback).
+- **Prayer Times:** [Aladhan API](https://aladhan.com/prayer-times-api).
+- **Nearby Mosques:** [OpenStreetMap Overpass API](https://overpass-api.de/).
+- **Quran Translations & Hadith (in the `waqt.` app):** Fetched at runtime from **[QuranEnc.com](https://quranenc.com)** and **[HadeethEnc.com](https://hadeethenc.com)** and cached locally on the user's device (not stored in the repository; subject to IslamHouse / QuranEnc / HadeethEnc terms, not the code license).
 - **Hosting & Build:** Replit, Antigravity.
