@@ -4,15 +4,13 @@ import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   ArrowRight,
-  BookOpen,
+  Check,
   CheckCircle2,
-  Compass,
+  Copy,
   Download,
   ExternalLink,
-  HelpCircle,
   Info,
-  Lock,
-  MapPin,
+  Mail,
   Moon,
   Play,
   Share2,
@@ -20,13 +18,10 @@ import {
   Smartphone,
   Sparkles,
   Sun,
+  XCircle,
 } from "lucide-react";
-import {
-  DICTIONARY,
-  Locale,
-  PRAYER_NAMES,
-  TAKEOVER_SCRIPTURES,
-} from "@/lib/i18n";
+import { DICTIONARY, Locale } from "@/lib/i18n";
+import { LANDING_COPY } from "@/lib/landing-copy";
 import {
   APK_URL,
   GITHUB_URL,
@@ -34,6 +29,7 @@ import {
   VIDEO_DEMO_URL,
   WEB_DEMO_URL,
 } from "@/lib/links";
+import { RELEASE_META } from "@/lib/release";
 import {
   getWaqtServerSnapshot,
   getWaqtSnapshot,
@@ -41,6 +37,10 @@ import {
   subscribeWaqtState,
   ThemeMode,
 } from "@/lib/storage";
+import { InteractiveHeroPhone } from "@/components/InteractiveHeroPhone";
+import { AppShowcase } from "@/components/AppShowcase";
+import { OemBatteryTips } from "@/components/OemBatteryTips";
+import { FaqAccordion } from "@/components/FaqAccordion";
 
 const LANG_LABELS: Record<Locale, string> = {
   en: "English",
@@ -49,219 +49,15 @@ const LANG_LABELS: Record<Locale, string> = {
   ar: "العربية",
 };
 
-const PREVIEW_AUTHORITY: Record<Locale, string> = {
-  en: "KEMENAG · Jakarta",
-  id: "KEMENAG · Jakarta",
-  ms: "JAKIM · Kuala Lumpur",
-  ar: "أم القرى · مكة",
-};
-
-const PRODUCT_COPY: Record<
-  Locale,
-  {
-    pill: string;
-    primaryCtaPlay: string;
-    primaryCtaApk: string;
-    secondaryWebCta: string;
-    guardEyebrow: string;
-    guardHeading: string;
-    guardSub: string;
-    guardPoints: { title: string; body: string }[];
-    faqEyebrow: string;
-    faqHeading: string;
-    faqs: { q: string; a: string }[];
-    termsLink: string;
-  }
-> = {
-  en: {
-    pill: "Free · No Ads · Private by Design",
-    primaryCtaPlay: "Get it on Google Play",
-    primaryCtaApk: "Download Android APK",
-    secondaryWebCta: "Try Web Preview",
-    guardEyebrow: "Built for Android Trust",
-    guardHeading: "Usage Access — never AccessibilityService.",
-    guardSub:
-      "Most app blockers ask for Accessibility permissions that can read your screen and trigger banking-app warnings. waqt. takes a safer path.",
-    guardPoints: [
-      {
-        title: "Zero screen reading",
-        body: "Uses Android Usage Access (PACKAGE_USAGE_STATS) to check only the foreground app package name in memory. Never reads messages, passwords, or screens.",
-      },
-      {
-        title: "Banking-app compatible",
-        body: "No AccessibilityService and no persistent floating overlays over other apps. Launches its own calm full-screen pause activity instead.",
-      },
-      {
-        title: "Quiet outside prayer windows",
-        body: "Prayer Guard starts at adhan and stops itself automatically as soon as the prayer window or Khushu session ends.",
-      },
-    ],
-    faqEyebrow: "Questions",
-    faqHeading: "Clear answers before you install.",
-    faqs: [
-      {
-        q: "Does waqt. work with Indonesian & Malaysian banking apps?",
-        a: "Yes. Because waqt. removed AccessibilityService and persistent floating overlays, it avoids the anti-fraud triggers common in Mandiri Livin', BCA Mobile, and BRImo (especially when installed from Google Play).",
-      },
-      {
-        q: "Is my prayer history synced to any server?",
-        a: "No. waqt. has no accounts, no ads, and no analytics. Your prayer log, rest days, and chosen apps stay on your phone. Only coordinates are sent to Aladhan (prayer times) and OpenStreetMap Overpass (nearby masjid).",
-      },
-      {
-        q: "Can I use it on iPhone or desktop?",
-        a: "You can preview prayer times, Qibla, and Khushu focus in the web preview, but automatic app-pause requires Android.",
-      },
-      {
-        q: "Is waqt. really free?",
-        a: "Yes — core prayer times, reminders, Qibla, nearby masjid, Rest Mode, and Prayer Guard are free with zero ads.",
-      },
-    ],
-    termsLink: "Terms",
-  },
-  id: {
-    pill: "Gratis · Tanpa Iklan · Privat",
-    primaryCtaPlay: "Unduh di Google Play",
-    primaryCtaApk: "Unduh APK Android",
-    secondaryWebCta: "Coba Pratinjau Web",
-    guardEyebrow: "Aman untuk Android",
-    guardHeading: "Akses Penggunaan — bukan Layanan Aksesibilitas.",
-    guardSub:
-      "Banyak pemblokir aplikasi meminta izin Aksesibilitas yang bisa membaca layar dan memicu peringatan aplikasi perbankan. waqt. memilih cara yang lebih aman.",
-    guardPoints: [
-      {
-        title: "Tidak membaca layar",
-        body: "Memakai Akses Penggunaan Android (PACKAGE_USAGE_STATS) hanya untuk memeriksa nama paket aplikasi di memori. Tidak pernah membaca pesan atau kata sandi.",
-      },
-      {
-        title: "Ramah aplikasi perbankan",
-        body: "Tanpa AccessibilityService dan tanpa overlay melayang permanen di atas aplikasi lain. Menampilkan layar jeda penuh miliknya sendiri.",
-      },
-      {
-        title: "Berhenti otomatis di luar waktu shalat",
-        body: "waqt. Prayer Guard aktif saat waktu shalat masuk dan berhenti sendiri begitu jendela shalat atau sesi khusyuk selesai.",
-      },
-    ],
-    faqEyebrow: "Pertanyaan Umum",
-    faqHeading: "Jawaban jujur sebelum memasang.",
-    faqs: [
-      {
-        q: "Apakah waqt. aman untuk aplikasi m-banking?",
-        a: "Ya. Karena waqt. tidak memakai AccessibilityService maupun overlay melayang permanen, aplikasi ini menghindari pemicu anti-fraud pada Mandiri Livin', BCA Mobile, atau BRImo (terutama versi Google Play).",
-      },
-      {
-        q: "Apakah catatan shalat saya dikirim ke server?",
-        a: "Tidak. Tanpa akun, tanpa iklan, tanpa analitik. Semua catatan tersimpan di ponselmu. Hanya koordinat yang dikirim ke Aladhan (jadwal shalat) dan OpenStreetMap (masjid terdekat).",
-      },
-      {
-        q: "Bisakah dipakai di iPhone atau browser?",
-        a: "Kamu bisa mencoba jadwal shalat, kiblat, dan timer khusyuk di pratinjau web, namun jeda aplikasi otomatis hanya tersedia di Android.",
-      },
-      {
-        q: "Apakah waqt. benar-benar gratis?",
-        a: "Ya — jadwal shalat, pengingat, kiblat, masjid & musholla terdekat, Mode Uzur, dan Prayer Guard gratis tanpa iklan.",
-      },
-    ],
-    termsLink: "Ketentuan",
-  },
-  ms: {
-    pill: "Percuma · Tiada Iklan · Privasi Utama",
-    primaryCtaPlay: "Muat turun di Google Play",
-    primaryCtaApk: "Muat turun APK Android",
-    secondaryWebCta: "Cuba Pratonton Web",
-    guardEyebrow: "Selamat untuk Android",
-    guardHeading: "Akses Penggunaan — bukan Perkhidmatan Kebolehcapaian.",
-    guardSub:
-      "Kebanyakan penyekat aplikasi meminta izin Kebolehcapaian yang boleh membaca skrin dan mencetuskan amaran aplikasi perbankan. waqt. memilih laluan lebih selamat.",
-    guardPoints: [
-      {
-        title: "Tidak membaca skrin",
-        body: "Menggunakan Akses Penggunaan Android (PACKAGE_USAGE_STATS) hanya untuk menyemak nama pakej aplikasi dalam memori. Tidak pernah membaca mesej atau kata laluan.",
-      },
-      {
-        title: "Mesra aplikasi perbankan",
-        body: "Tiada AccessibilityService dan tiada tindanan terapung kekal di atas aplikasi lain. Memaparkan skrin jeda penuhnya sendiri.",
-      },
-      {
-        title: "Berhenti automatik di luar waktu solat",
-        body: "waqt. Prayer Guard bermula apabila azan masuk dan berhenti sendiri sebaik waktu solat atau sesi khusyuk tamat.",
-      },
-    ],
-    faqEyebrow: "Soalan Lazim",
-    faqHeading: "Jawapan jelas sebelum memasang.",
-    faqs: [
-      {
-        q: "Adakah waqt. selamat untuk aplikasi perbankan?",
-        a: "Ya. Tanpa AccessibilityService dan tanpa tindanan terapung kekal, waqt. mengelakkan amaran anti-penipuan aplikasi perbankan.",
-      },
-      {
-        q: "Adakah rekod solat saya disimpan di pelayan?",
-        a: "Tidak. Tiada akaun, tiada iklan, tiada analitik. Semua rekod kekal pada telefon anda. Hanya koordinat dihantar ke Aladhan (waktu solat) dan OpenStreetMap (masjid & surau berhampiran).",
-      },
-      {
-        q: "Bolehkah digunakan pada iPhone atau pelayar web?",
-        a: "Anda boleh mencuba waktu solat, kiblat dan pemasa khusyuk dalam pratonton web, namun jeda aplikasi automatik hanya pada Android.",
-      },
-      {
-        q: "Adakah waqt. benar-benar percuma?",
-        a: "Ya — waktu solat, peringatan, kiblat, masjid & surau berhampiran, Mod Uzur dan Prayer Guard percuma tanpa iklan.",
-      },
-    ],
-    termsLink: "Terma",
-  },
-  ar: {
-    pill: "مجاني · بلا إعلانات · خصوصية أولاً",
-    primaryCtaPlay: "حمّله من Google Play",
-    primaryCtaApk: "نزّل تطبيق أندرويد (APK)",
-    secondaryWebCta: "جرّب معاينة الويب",
-    guardEyebrow: "بنية آمنة على أندرويد",
-    guardHeading: "إذن الوصول للاستخدام — دون خدمة إمكانية الوصول.",
-    guardSub:
-      "معظم تطبيقات الحجب تطلب صلاحية إمكانية الوصول التي تقرأ الشاشة وتثير تحذيرات تطبيقات البنوك. يعتمد waqt. مساراً أكثر أماناً.",
-    guardPoints: [
-      {
-        title: "لا يقرأ الشاشة أبداً",
-        body: "يستخدم إذن Usage Access للتحقق من اسم حزمة التطبيق المفتوح في الذاكرة فقط. لا يقرأ الرسائل أو كلمات المرور أو محتوى الشاشة.",
-      },
-      {
-        title: "متوافق مع تطبيقات البنوك",
-        body: "لا يستخدم AccessibilityService ولا يرسم نوافذ عائمة دائمة فوق التطبيقات الأخرى، بل يفتح شاشة وقفة كاملة خاصة به.",
-      },
-      {
-        title: "يتوقف تلقائياً خارج أوقات الصلاة",
-        body: "يعمل waqt. Prayer Guard عند دخول وقت الصلاة فقط ويتوقف تلقائياً فور انتهاء النافذة أو جلسة الخشوع.",
-      },
-    ],
-    faqEyebrow: "الأسئلة الشائعة",
-    faqHeading: "إجابات واضحة قبل التثبيت.",
-    faqs: [
-      {
-        q: "هل يتعارض waqt. مع تطبيقات البنوك؟",
-        a: "لا. بإزالة خدمة إمكانية الوصول والنوافذ العائمة الدائمة، يتجنب التطبيق تحذيرات الحماية في تطبيقات البنوك.",
-      },
-      {
-        q: "هل تُرسل سجلات صلاتي إلى أي خادم؟",
-        a: "لا. بلا حسابات وبلا إعلانات وبلا تتبع. تبقى بياناتك على هاتفك، وتُرسل الإحداثيات فقط إلى Aladhan لأوقات الصلاة وOpenStreetMap للمساجد القريبة.",
-      },
-      {
-        q: "هل يعمل على آيفون أو المتصفح؟",
-        a: "يمكنك معاينة أوقات الصلاة والقبلة ومؤقت الخشوع على الويب، لكن الوقفة التلقائية للتطبيقات تتطلب أندرويد.",
-      },
-      {
-        q: "هل التطبيق مجاني بالكامل؟",
-        a: "نعم — أوقات الصلاة، التذكير، القبلة، المساجد القريبة، وضع العذر، وحارس الصلاة مجانية وبلا إعلانات.",
-      },
-    ],
-    termsLink: "الشروط",
-  },
-};
-
 export default function LandingPage() {
   const store = useSyncExternalStore(
     subscribeWaqtState,
     getWaqtSnapshot,
     getWaqtServerSnapshot
   );
-  const [copied, setCopied] = useState(false);
+  const [copiedInvite, setCopiedInvite] = useState(false);
+  const [copiedSha, setCopiedSha] = useState(false);
+  const [showHeaderCta, setShowHeaderCta] = useState(false);
 
   const lang = store.lang;
   const theme = store.theme;
@@ -272,6 +68,15 @@ export default function LandingPage() {
     document.documentElement.setAttribute("dir", isRtl ? "rtl" : "ltr");
     document.documentElement.setAttribute("lang", lang);
   }, [theme, lang, isRtl]);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setShowHeaderCta(window.scrollY > 420);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   function updateLang(next: Locale) {
     saveWaqtState({ ...store, lang: next });
@@ -286,28 +91,30 @@ export default function LandingPage() {
     try {
       await navigator.clipboard.writeText(window.location.href);
     } catch {
-      // Fallback ignored; show confirmation anyway.
+      // Fallback ignored
     }
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2200);
+    setCopiedInvite(true);
+    window.setTimeout(() => setCopiedInvite(false), 2200);
+  }
+
+  async function handleCopySha() {
+    try {
+      await navigator.clipboard.writeText(RELEASE_META.apkSha256);
+    } catch {
+      // Fallback ignored
+    }
+    setCopiedSha(true);
+    window.setTimeout(() => setCopiedSha(false), 2200);
   }
 
   const t = DICTIONARY[lang];
-  const p = PRODUCT_COPY[lang];
-  const verse = TAKEOVER_SCRIPTURES.regular[0];
-  const prayers = PRAYER_NAMES[lang];
+  const c = LANDING_COPY[lang];
   const primaryAndroidHref = PLAY_STORE_URL || APK_URL;
   const primaryAndroidLabel = PLAY_STORE_URL
-    ? p.primaryCtaPlay
-    : p.primaryCtaApk;
+    ? c.hero.primaryCtaPlay
+    : c.hero.primaryCtaApk;
 
-  const previewPills = [
-    { key: "fajr", label: prayers.fajr, active: false },
-    { key: "zuhur", label: prayers.zuhur, active: true },
-    { key: "asr", label: prayers.asr, active: false },
-    { key: "maghrib", label: prayers.maghrib, active: false },
-    { key: "isha", label: prayers.isha, active: false },
-  ];
+  const shortSha = `${RELEASE_META.apkSha256.slice(0, 10)}…${RELEASE_META.apkSha256.slice(-8)}`;
 
   return (
     <div
@@ -315,18 +122,50 @@ export default function LandingPage() {
       lang={lang}
       className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text)]"
     >
-      {/* Top Bar */}
+      {/* Sticky Header with Anchor Navigation & Scroll-Aware CTA */}
       <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--bg-canvas)]/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-3.5">
-          <Link
-            href="/"
-            dir="ltr"
-            className="inline-block font-editorial text-3xl leading-none tracking-tight text-[var(--text)]"
-          >
-            waqt<span className="text-[var(--accent)]">.</span>
-          </Link>
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5">
+          <div className="flex items-center gap-8">
+            <Link
+              href="/"
+              dir="ltr"
+              className="inline-block font-editorial text-3xl leading-none tracking-tight text-[var(--text)]"
+            >
+              waqt<span className="text-[var(--accent)]">.</span>
+            </Link>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+            <nav
+              aria-label="Primary"
+              className="hidden items-center gap-6 text-xs font-medium text-[var(--text-muted)] md:flex"
+            >
+              <a
+                href="#how-it-works"
+                className="transition hover:text-[var(--text)]"
+              >
+                {c.nav.howItWorks}
+              </a>
+              <a
+                href="#inside-app"
+                className="transition hover:text-[var(--text)]"
+              >
+                {c.nav.insideApp}
+              </a>
+              <a href="#trust" className="transition hover:text-[var(--text)]">
+                {c.nav.trust}
+              </a>
+              <a
+                href="#install"
+                className="transition hover:text-[var(--text)]"
+              >
+                {c.nav.install}
+              </a>
+              <a href="#faq" className="transition hover:text-[var(--text)]">
+                {c.nav.faq}
+              </a>
+            </nav>
+          </div>
+
+          <div className="flex items-center gap-2 sm:gap-2.5">
             <div
               role="group"
               aria-label="Language"
@@ -339,7 +178,7 @@ export default function LandingPage() {
                   aria-pressed={lang === code}
                   aria-label={LANG_LABELS[code]}
                   onClick={() => updateLang(code)}
-                  className={`min-h-10 rounded-full px-2.5 py-1 font-mono-num text-[11px] font-semibold uppercase transition ${
+                  className={`min-h-9 cursor-pointer rounded-full px-2.5 py-1 font-mono-num text-[11px] font-semibold uppercase transition ${
                     lang === code
                       ? "bg-[var(--accent)] text-[var(--accent-text)]"
                       : "text-[var(--text-muted)] hover:text-[var(--text)]"
@@ -354,7 +193,7 @@ export default function LandingPage() {
               type="button"
               onClick={toggleTheme}
               aria-label={t.themeToggle}
-              className="flex min-h-11 min-w-11 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg-card)] text-[var(--text-muted)] transition hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+              className="flex min-h-10 min-w-10 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg-card)] text-[var(--text-muted)] transition hover:border-[var(--border-strong)] hover:text-[var(--text)]"
             >
               {theme === "dark" ? (
                 <Sun className="h-4 w-4" strokeWidth={1.7} />
@@ -367,32 +206,34 @@ export default function LandingPage() {
               href={primaryAndroidHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden sm:inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-1.5 text-xs font-bold text-[var(--accent-text)] transition hover:opacity-90"
+              className={`hidden sm:inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-1.5 text-xs font-bold text-[var(--accent-text)] transition-all duration-200 hover:opacity-90 ${
+                showHeaderCta
+                  ? "translate-y-0 opacity-100"
+                  : "pointer-events-none -translate-y-1 opacity-0 lg:w-0 lg:overflow-hidden lg:px-0"
+              }`}
+              tabIndex={showHeaderCta ? 0 : -1}
+              aria-hidden={!showHeaderCta}
             >
-              <Download className="h-3.5 w-3.5" />
-              <span>{primaryAndroidLabel}</span>
+              <Download className="h-3.5 w-3.5 shrink-0" />
+              <span className="whitespace-nowrap">{primaryAndroidLabel}</span>
             </a>
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-10 sm:py-16">
-        {/* Hero */}
-        <section className="grid items-center gap-10 lg:grid-cols-[1.12fr_0.88fr]">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-5">
+        {/* 1. Interactive Sanctuary Hero */}
+        <section className="grid items-center gap-12 py-12 sm:py-16 lg:grid-cols-[1.12fr_0.88fr] lg:py-20">
           <div>
-            <div className="mb-5 flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-glow)] bg-[var(--accent-soft)] px-3 py-1 font-mono-num text-[11px] font-medium text-[var(--accent)]">
-                <Sparkles className="h-3.5 w-3.5" />
-                {p.pill}
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-3 py-1 font-mono-num text-[11px] text-[var(--text-muted)]">
-                <ShieldCheck className="h-3.5 w-3.5 text-[var(--success)]" />
-                {t.antiRiyaaPill}
+            <div className="mb-5">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-glow)] bg-[var(--accent-soft)] px-3.5 py-1 font-mono-num text-[11px] font-medium text-[var(--accent)]">
+                <Sparkles className="h-3.5 w-3.5 shrink-0" />
+                {c.hero.pill}
               </span>
             </div>
 
-            <h1 className="font-editorial text-5xl leading-[1.06] tracking-tight sm:text-6xl">
+            <h1 className="font-editorial text-5xl leading-[1.03] tracking-tight sm:text-6xl lg:text-[4.25rem]">
               {t.tagline}
             </h1>
 
@@ -400,7 +241,7 @@ export default function LandingPage() {
               {t.subcopy}
             </p>
 
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <a
                 href={primaryAndroidHref}
                 target="_blank"
@@ -416,10 +257,10 @@ export default function LandingPage() {
                   href={APK_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-card)] px-4 py-3 text-xs font-semibold text-[var(--text)] transition hover:border-[var(--accent)]"
+                  className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-card)] px-4 py-3 text-xs font-semibold text-[var(--text)] transition hover:border-[var(--accent)]"
                 >
                   <Download className="h-3.5 w-3.5 text-[var(--accent)]" />
-                  <span>{p.primaryCtaApk}</span>
+                  <span>{c.hero.primaryCtaApk}</span>
                 </a>
               ) : null}
 
@@ -427,9 +268,9 @@ export default function LandingPage() {
                 href={WEB_DEMO_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-card)] px-4 py-3 text-xs font-semibold text-[var(--text)] transition hover:border-[var(--accent)]"
+                className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-card)] px-5 py-3 text-xs font-semibold text-[var(--text)] transition hover:border-[var(--accent)]"
               >
-                <span>{p.secondaryWebCta}</span>
+                <span>{c.hero.secondaryWebCta}</span>
                 <ArrowRight className="h-3.5 w-3.5 text-[var(--accent)] rtl:rotate-180" />
               </a>
 
@@ -438,7 +279,7 @@ export default function LandingPage() {
                   href={VIDEO_DEMO_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] px-4 py-3 text-xs font-medium text-[var(--text-muted)] transition hover:border-[var(--accent)] hover:text-[var(--text)]"
+                  className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] px-4 py-3 text-xs font-medium text-[var(--text-muted)] transition hover:border-[var(--accent)] hover:text-[var(--text)]"
                 >
                   <Play className="h-3.5 w-3.5 text-[var(--accent)]" />
                   <span>{t.optionVideoCta}</span>
@@ -446,281 +287,382 @@ export default function LandingPage() {
               ) : null}
             </div>
 
-            {/* Honest Scope Callout */}
-            <div className="mt-5 flex items-start gap-2.5 rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-3.5 text-xs leading-relaxed text-[var(--text-muted)]">
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" />
+            <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono-num text-[11px] text-[var(--text-dim)]">
+              <span>{c.hero.releaseInline}</span>
+              <span aria-hidden="true">·</span>
+              <a
+                href="#install"
+                className="text-[var(--accent)] underline underline-offset-4 hover:opacity-85"
+              >
+                SHA-256
+              </a>
+            </div>
+
+            {/* Honest Scope Note */}
+            <div className="mt-6 flex items-start gap-2.5 border-s-2 border-[var(--accent-glow)] ps-3.5 text-xs leading-relaxed text-[var(--text-muted)]">
+              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
               <p>{t.honestScope}</p>
             </div>
           </div>
 
-          {/* Decorative Phone Preview (aria-hidden so screen readers don't hit static controls) */}
-          <div aria-hidden="true" className="mx-auto w-full max-w-[360px]">
-            <div className="relative overflow-hidden rounded-[36px] border border-[var(--border-strong)] bg-[var(--bg-phone)] p-5 shadow-2xl">
-              <div className="pointer-events-none absolute -top-16 left-1/2 h-48 w-48 -translate-x-1/2 rounded-full bg-[var(--accent-glow)] blur-3xl" />
-
-              <div className="relative mb-3 flex justify-center">
-                <span className="rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-2.5 py-0.5 font-mono-num text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-                  {t.previewLabel}
-                </span>
-              </div>
-
-              <div className="relative flex items-center justify-between gap-2">
-                <span
-                  dir="ltr"
-                  className="inline-block font-editorial text-2xl leading-none tracking-tight text-[var(--text)]"
-                >
-                  waqt<span className="text-[var(--accent)]">.</span>
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-2.5 py-1 font-mono-num text-[10.5px] text-[var(--text-muted)]">
-                  <MapPin className="h-3 w-3 text-[var(--accent)]" />
-                  {PREVIEW_AUTHORITY[lang]}
-                </span>
-              </div>
-
-              <div className="relative mt-4 rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-3.5">
-                <div className="flex items-center justify-between gap-2 text-[10.5px] font-mono-num">
-                  <span className="rounded-full border border-[var(--border)] px-2 py-0.5 text-[var(--text)]">
-                    {prayers.zuhur}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 text-[var(--text-muted)]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[var(--success)]" />
-                    {t.previewPrayed}
-                  </span>
-                </div>
-
-                <div className="mt-3 text-center">
-                  <div className="ltr-num font-editorial text-4xl leading-none tracking-tight text-[var(--text)]">
-                    00:14:22
-                  </div>
-                </div>
-
-                <div className="mt-3.5 grid grid-cols-5 gap-1">
-                  {previewPills.map((item) => (
-                    <div
-                      key={item.key}
-                      className={`rounded-xl border py-1.5 text-center text-[10px] font-medium ${
-                        item.active
-                          ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]"
-                          : "border-[var(--border)] bg-[var(--bg-phone)] text-[var(--text-muted)]"
-                      }`}
-                    >
-                      {item.label}
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="relative mt-3 rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-3.5">
-                <p
-                  dir="rtl"
-                  lang="ar"
-                  className="font-arabic text-right text-base leading-[1.85] text-[var(--text)]"
-                >
-                  {verse.ar}
-                </p>
-                {lang !== "ar" && (
-                  <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-muted)]">
-                    {verse.tr[lang]}
-                  </p>
-                )}
-                <div className="mt-1.5 flex items-center gap-1.5 font-mono-num text-[10px] text-[var(--accent)]">
-                  <BookOpen className="h-3 w-3" />
-                  <span>{verse.cite}</span>
-                </div>
-              </div>
-
-              <div className="relative mt-3 flex items-center gap-2 text-xs font-medium text-[var(--accent)]">
-                <MapPin className="h-3.5 w-3.5" />
-                <span>{t.previewMosque}</span>
-              </div>
-
-              <div className="relative mt-3 grid gap-2">
-                <div className="flex min-h-11 items-center justify-center gap-2 rounded-full bg-[var(--accent)] py-2.5 text-xs font-bold text-[var(--accent-text)]">
-                  <Lock className="h-3.5 w-3.5" />
-                  <span>{t.lockIn}</span>
-                </div>
-                <div className="rounded-full border border-[var(--border)] bg-[var(--bg-card)] py-2 text-center text-xs font-medium text-[var(--text-muted)]">
-                  {t.holdSnooze}
-                </div>
-              </div>
-            </div>
-          </div>
+          {/* Interactive Hero Sanctuary Phone */}
+          <InteractiveHeroPhone lang={lang} />
         </section>
 
-        {/* 3 Core Pillars */}
-        <section className="mt-16 grid gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-5">
-            <div className="mb-3 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]">
-              <Lock className="h-4 w-4" />
-            </div>
-            <h2 className="text-base font-bold">{t.landingPillar1Title}</h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">
-              {t.landingPillar1Body}
+        {/* 2. How the Pause Works (3-Step Editorial Narrative) */}
+        <section
+          id="how-it-works"
+          className="scroll-mt-24 border-t border-[var(--border)] py-16 sm:py-24"
+        >
+          <div className="max-w-2xl">
+            <span className="font-mono-num text-[11px] uppercase tracking-wider text-[var(--accent)]">
+              {c.flow.eyebrow}
+            </span>
+            <h2 className="font-editorial mt-2 text-4xl leading-[1.08] sm:text-5xl">
+              {c.flow.heading}
+            </h2>
+            <p className="mt-4 text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
+              {c.flow.sub}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-5">
-            <div className="mb-3 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--success-soft)] text-[var(--success)]">
-              <ShieldCheck className="h-4 w-4" />
-            </div>
-            <h2 className="text-base font-bold">{t.landingPillar2Title}</h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">
-              {t.landingPillar2Body}
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-5">
-            <div className="mb-3 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]">
-              <Compass className="h-4 w-4" />
-            </div>
-            <h2 className="text-base font-bold">{t.landingPillar3Title}</h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">
-              {t.landingPillar3Body}
-            </p>
-          </div>
-        </section>
-
-        {/* Privacy & Trust Architecture (Usage Access vs AccessibilityService) */}
-        <section className="mt-10 rounded-3xl border border-[var(--border)] bg-[var(--bg-card)] p-6 sm:p-8">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-              <span className="font-mono-num text-[11px] uppercase tracking-wider text-[var(--success)]">
-                {p.guardEyebrow}
-              </span>
-              <h2 className="font-editorial mt-1 text-3xl sm:text-4xl">
-                {p.guardHeading}
-              </h2>
-            </div>
-            <p className="max-w-md text-xs leading-relaxed text-[var(--text-muted)]">
-              {p.guardSub}
-            </p>
-          </div>
-
-          <div className="mt-6 grid gap-4 sm:grid-cols-3">
-            {p.guardPoints.map((pt) => (
+          <div className="mt-12 grid gap-8 md:grid-cols-3 md:gap-10">
+            {c.flow.steps.map((step) => (
               <div
-                key={pt.title}
-                className="rounded-2xl border border-[var(--border)] bg-[var(--bg-phone)] p-4"
+                key={step.num}
+                className="relative flex flex-col border-t border-[var(--border-strong)] pt-6"
               >
-                <div className="flex items-center gap-2 text-sm font-bold">
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--success)]" />
-                  <span>{pt.title}</span>
+                <div className="flex items-center justify-between gap-2 font-mono-num text-xs">
+                  <span className="font-semibold text-[var(--accent)]">
+                    {step.num}
+                  </span>
+                  <span className="rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-2.5 py-0.5 text-[10.5px] text-[var(--text-muted)]">
+                    {step.tag}
+                  </span>
                 </div>
-                <p className="mt-2 text-xs leading-relaxed text-[var(--text-muted)]">
-                  {pt.body}
+                <h3 className="mt-4 text-lg font-bold leading-snug text-[var(--text)]">
+                  {step.title}
+                </h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-muted)]">
+                  {step.body}
                 </p>
               </div>
             ))}
           </div>
         </section>
 
-        {/* Authentic Sunnah Foundations */}
-        <section className="mt-10 rounded-3xl border border-[var(--border)] bg-[var(--bg-card)] p-6 sm:p-8">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        {/* 3. Inside waqt. v1.5.0 (Localized Real Android Screenshots) */}
+        <section
+          id="inside-app"
+          className="scroll-mt-24 border-t border-[var(--border)] py-16 sm:py-24"
+        >
+          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div className="max-w-2xl">
+              <span className="font-mono-num text-[11px] uppercase tracking-wider text-[var(--accent)]">
+                {c.showcase.eyebrow}
+              </span>
+              <h2 className="font-editorial mt-2 text-4xl leading-[1.08] sm:text-5xl">
+                {c.showcase.heading}
+              </h2>
+            </div>
+            <p className="max-w-md text-sm leading-relaxed text-[var(--text-muted)]">
+              {c.showcase.sub}
+            </p>
+          </div>
+
+          <AppShowcase lang={lang} />
+        </section>
+
+        {/* 4. Android Trust & Privacy Architecture (Side-by-Side Comparison) */}
+        <section
+          id="trust"
+          className="scroll-mt-24 border-t border-[var(--border)] py-16 sm:py-24"
+        >
+          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div className="max-w-2xl">
+              <span className="font-mono-num text-[11px] uppercase tracking-wider text-[var(--success)]">
+                {c.trust.eyebrow}
+              </span>
+              <h2 className="font-editorial mt-2 text-4xl leading-[1.08] sm:text-5xl">
+                {c.trust.heading}
+              </h2>
+            </div>
+            <p className="max-w-md text-sm leading-relaxed text-[var(--text-muted)]">
+              {c.trust.sub}
+            </p>
+          </div>
+
+          {/* Comparison Table */}
+          <div className="mt-10 overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--bg-card)]">
+            <div className="hidden grid-cols-[0.9fr_1.05fr_1.15fr] border-b border-[var(--border)] bg-[var(--bg-panel)] px-6 py-3.5 font-mono-num text-[11px] uppercase tracking-wider text-[var(--text-muted)] md:grid">
+              <span>{c.trust.colCriterion}</span>
+              <span>{c.trust.colTypical}</span>
+              <span className="text-[var(--success)]">{c.trust.colWaqt}</span>
+            </div>
+
+            <div className="divide-y divide-[var(--border)]">
+              {c.trust.rows.map((row) => (
+                <div
+                  key={row.criterion}
+                  className="grid gap-3 px-5 py-5 md:grid-cols-[0.9fr_1.05fr_1.15fr] md:items-center md:gap-6 md:px-6"
+                >
+                  <div className="text-sm font-bold text-[var(--text)]">
+                    {row.criterion}
+                  </div>
+                  <div className="flex items-start gap-2 text-xs leading-relaxed text-[var(--text-muted)]">
+                    <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--warn)]/80" />
+                    <span>{row.typical}</span>
+                  </div>
+                  <div className="flex items-start gap-2 text-xs font-medium leading-relaxed text-[var(--text)]">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--success)]" />
+                    <span>{row.waqt}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Banking Compatibility & Open-Source Audit Strip */}
+          <div className="mt-6 flex flex-col justify-between gap-4 rounded-2xl border border-[var(--border)] bg-[var(--bg-panel)] p-5 sm:flex-row sm:items-center">
             <div>
+              <div className="flex items-center gap-2 text-xs font-semibold text-[var(--text)]">
+                <ShieldCheck className="h-4 w-4 text-[var(--success)]" />
+                <span>{c.trust.bankingLabel}</span>
+              </div>
+              <div className="mt-2.5 flex flex-wrap gap-2">
+                {c.trust.bankingApps.map((appName) => (
+                  <span
+                    key={appName}
+                    className="rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-3 py-1 font-mono-num text-[11px] text-[var(--text-muted)]"
+                  >
+                    {appName}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <a
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-card)] px-4 py-2 text-xs font-semibold text-[var(--text)] transition hover:border-[var(--accent)]"
+            >
+              <span>{c.trust.auditCta}</span>
+              <ExternalLink className="h-3.5 w-3.5 text-[var(--accent)]" />
+            </a>
+          </div>
+
+          <p className="mt-3 text-xs leading-relaxed text-[var(--text-dim)]">
+            {c.trust.sourceNote}
+          </p>
+        </section>
+
+        {/* 5. Grounded in Sunnah (Editorial Strip with Aligned Baselines) */}
+        <section className="border-t border-[var(--border)] py-16 sm:py-24">
+          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div className="max-w-2xl">
               <span className="font-mono-num text-[11px] uppercase tracking-wider text-[var(--accent)]">
                 {t.sunnahEyebrow}
               </span>
-              <h2 className="font-editorial mt-1 text-3xl sm:text-4xl">
+              <h2 className="font-editorial mt-2 text-4xl leading-[1.08] sm:text-5xl">
                 {t.sunnahHeading}
               </h2>
             </div>
-            <p className="max-w-sm text-xs leading-relaxed text-[var(--text-muted)]">
+            <p className="max-w-sm text-sm leading-relaxed text-[var(--text-muted)]">
               {t.privateNote}
             </p>
           </div>
 
-          <div className="mt-6 grid gap-3 sm:grid-cols-4">
-            {t.sunnahCards.map((card) => (
+          <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-[var(--border)]">
+            {t.sunnahCards.map((card, idx) => (
               <div
                 key={card.cite}
-                className="rounded-2xl border border-[var(--border)] bg-[var(--bg-phone)] p-4"
+                className={`flex flex-col justify-between ${
+                  idx === 0 ? "lg:pe-6" : idx === 3 ? "lg:ps-6" : "lg:px-6"
+                }`}
               >
-                <div className="font-mono-num text-xs text-[var(--accent)]">
+                <div>
+                  <h3 className="font-editorial text-2xl text-[var(--text)]">
+                    {card.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
+                    {card.body}
+                  </p>
+                </div>
+                <div className="mt-4 pt-3 font-mono-num text-[11px] text-[var(--accent)]">
                   {card.cite}
                 </div>
-                <div className="mt-1 text-sm font-bold">{card.title}</div>
-                <p className="mt-1 text-xs text-[var(--text-muted)]">
-                  {card.body}
-                </p>
               </div>
             ))}
           </div>
         </section>
 
-        {/* 2-Minute Android Setup */}
-        <section className="mt-10 rounded-3xl border border-[var(--border)] bg-[var(--bg-card)] p-6 sm:p-8">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
+        {/* 6. Transparent Android Install & Release Metadata */}
+        <section
+          id="install"
+          className="scroll-mt-24 border-t border-[var(--border)] py-16 sm:py-24"
+        >
+          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div className="max-w-2xl">
               <span className="font-mono-num text-[11px] uppercase tracking-wider text-[var(--accent)]">
-                {t.optionApkTitle}
+                {c.install.eyebrow}
               </span>
-              <h2 className="font-editorial mt-1 text-3xl sm:text-4xl">
-                {t.setupTitle}
+              <h2 className="font-editorial mt-2 text-4xl leading-[1.08] sm:text-5xl">
+                {c.install.heading}
               </h2>
             </div>
-            <p className="max-w-sm text-xs leading-relaxed text-[var(--text-muted)]">
-              {t.optionApkBody}
+            <p className="max-w-md text-sm leading-relaxed text-[var(--text-muted)]">
+              {c.install.sub}
             </p>
           </div>
 
-          <div className="mt-6 grid gap-3 sm:grid-cols-4">
+          {/* Release Trust Bar */}
+          <div className="mt-8 flex flex-col justify-between gap-4 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-card)] p-4 sm:flex-row sm:flex-wrap sm:items-center sm:px-5">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 font-mono-num text-xs">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--text)]">
+                <span className="h-2 w-2 rounded-full bg-[var(--success)]" />
+                v{RELEASE_META.version}
+              </span>
+              <span className="text-[var(--text-muted)]">
+                {c.install.releaseLabel}
+              </span>
+              <span className="text-[var(--text-muted)]">
+                {RELEASE_META.apkSize}
+              </span>
+              <span className="text-[var(--text-muted)]">
+                {RELEASE_META.minAndroid}
+              </span>
+              <span className="rounded-full border border-[var(--accent-glow)] bg-[var(--accent-soft)] px-2.5 py-0.5 text-[10.5px] text-[var(--accent)]">
+                {c.install.playStatus}
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={handleCopySha}
+                title={RELEASE_META.apkSha256}
+                className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--bg-phone)] px-3 py-1 font-mono-num text-[11px] text-[var(--text-muted)] transition hover:border-[var(--accent)] hover:text-[var(--text)]"
+              >
+                {copiedSha ? (
+                  <Check className="h-3.5 w-3.5 text-[var(--success)]" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5 text-[var(--accent)]" />
+                )}
+                <span className="ltr-num">
+                  {copiedSha ? c.install.copiedSha : `SHA-256 ${shortSha}`}
+                </span>
+              </button>
+
+              <a
+                href={primaryAndroidHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-1 text-xs font-bold text-[var(--accent-text)] transition hover:opacity-90"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>{primaryAndroidLabel}</span>
+              </a>
+            </div>
+          </div>
+
+          {/* 4-Step Setup */}
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {t.setupSteps.map((stepText, idx) => (
               <div
                 key={idx}
-                className="rounded-2xl border border-[var(--border)] bg-[var(--bg-phone)] p-4"
+                className="rounded-2xl border border-[var(--border)] bg-[var(--bg-panel)] p-5"
               >
-                <div className="font-mono-num text-xs text-[var(--accent)]">
+                <div className="font-mono-num text-xs font-semibold text-[var(--accent)]">
                   0{idx + 1}
                 </div>
-                <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
+                <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-muted)]">
                   {stepText}
                 </p>
               </div>
             ))}
           </div>
+
+          {/* OEM Battery Optimization Tabs */}
+          <OemBatteryTips
+            title={c.install.oemTitle}
+            subtitle={c.install.oemSub}
+            oems={c.install.oems}
+          />
         </section>
 
-        {/* FAQ */}
-        <section className="mt-10 rounded-3xl border border-[var(--border)] bg-[var(--bg-card)] p-6 sm:p-8">
-          <div className="flex items-center gap-2 font-mono-num text-[11px] uppercase tracking-wider text-[var(--accent)]">
-            <HelpCircle className="h-3.5 w-3.5" />
-            <span>{p.faqEyebrow}</span>
-          </div>
-          <h2 className="font-editorial mt-1 text-3xl sm:text-4xl">
-            {p.faqHeading}
-          </h2>
+        {/* 7. FAQ Accordion (2-Column Editorial Split) */}
+        <section
+          id="faq"
+          className="scroll-mt-24 border-t border-[var(--border)] py-16 sm:py-24"
+        >
+          <div className="grid gap-10 lg:grid-cols-[0.82fr_1.18fr]">
+            <div>
+              <span className="font-mono-num text-[11px] uppercase tracking-wider text-[var(--accent)]">
+                {c.faq.eyebrow}
+              </span>
+              <h2 className="font-editorial mt-2 text-4xl leading-[1.08] sm:text-5xl">
+                {c.faq.heading}
+              </h2>
+              <p className="mt-4 text-sm leading-relaxed text-[var(--text-muted)]">
+                {c.faq.sub}
+              </p>
+            </div>
 
-          <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            {p.faqs.map((item) => (
-              <div
-                key={item.q}
-                className="rounded-2xl border border-[var(--border)] bg-[var(--bg-phone)] p-4"
+            <FaqAccordion items={c.faq.items} />
+          </div>
+        </section>
+
+        {/* 8. Closing Sanctuary CTA */}
+        <section className="border-t border-[var(--border)] py-16 text-center sm:py-24">
+          <div className="mx-auto max-w-2xl">
+            <span className="font-mono-num text-[11px] uppercase tracking-wider text-[var(--accent)]">
+              {c.closing.eyebrow}
+            </span>
+            <h2 className="font-editorial mt-2 text-4xl leading-[1.08] sm:text-6xl">
+              {c.closing.heading}
+            </h2>
+            <p className="mt-4 text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
+              {c.closing.sub}
+            </p>
+            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+              <a
+                href={primaryAndroidHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-[var(--accent)] px-6 py-3.5 text-sm font-bold text-[var(--accent-text)] shadow-lg transition hover:opacity-95"
               >
-                <h3 className="text-sm font-bold text-[var(--text)]">
-                  {item.q}
-                </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
-                  {item.a}
-                </p>
-              </div>
-            ))}
+                <Smartphone className="h-4 w-4" />
+                <span>{primaryAndroidLabel}</span>
+              </a>
+              <button
+                type="button"
+                onClick={handleCopyInvite}
+                className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-card)] px-5 py-3 text-xs font-semibold text-[var(--text)] transition hover:border-[var(--accent)]"
+              >
+                <Share2 className="h-4 w-4 text-[var(--accent)]" />
+                <span>{copiedInvite ? t.inviteCopied : t.inviteTitle}</span>
+              </button>
+            </div>
           </div>
         </section>
       </main>
 
-      {/* Footer */}
+      {/* Enriched Footer */}
       <footer className="border-t border-[var(--border)] bg-[var(--bg-panel)]">
-        <div className="mx-auto flex max-w-5xl flex-col items-start justify-between gap-4 px-5 py-6 sm:flex-row sm:items-center">
+        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-5 py-8 sm:flex-row sm:items-center">
           <div className="text-xs text-[var(--text-muted)]">
             <span
               dir="ltr"
-              className="inline-block font-editorial text-lg text-[var(--text)]"
+              className="inline-block font-editorial text-xl text-[var(--text)]"
             >
               waqt<span className="text-[var(--accent)]">.</span>
             </span>{" "}
             · {t.footerNote}
-            <div dir="ltr" className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-start">
+            <div
+              dir="ltr"
+              className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-start"
+            >
               <span>© 2027 AOS Studio · by titodoni</span>
               <span>·</span>
               <Link
@@ -734,8 +676,26 @@ export default function LandingPage() {
                 href="/terms"
                 className="underline underline-offset-4 hover:text-[var(--accent)]"
               >
-                {p.termsLink}
+                {c.footer.termsLink}
               </Link>
+              <span>·</span>
+              <a
+                href={WEB_DEMO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline underline-offset-4 hover:text-[var(--accent)]"
+              >
+                {c.footer.webPreviewLink}
+              </a>
+              <span>·</span>
+              <a
+                href={APK_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline underline-offset-4 hover:text-[var(--accent)]"
+              >
+                {c.footer.apkLink}
+              </a>
               <span>·</span>
               <a
                 href={GITHUB_URL}
@@ -746,15 +706,24 @@ export default function LandingPage() {
                 <span>GitHub</span>
                 <ExternalLink className="h-3 w-3" />
               </a>
+              <span>·</span>
+              <a
+                href={`mailto:${RELEASE_META.contactEmail}`}
+                className="inline-flex items-center gap-1 underline underline-offset-4 hover:text-[var(--accent)]"
+              >
+                <Mail className="h-3 w-3" />
+                <span>{c.footer.contactLink}</span>
+              </a>
             </div>
           </div>
+
           <button
             type="button"
             onClick={handleCopyInvite}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-card)] px-4 py-2 text-xs font-semibold text-[var(--text)] transition hover:border-[var(--accent)]"
+            className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-card)] px-4 py-2 text-xs font-semibold text-[var(--text)] transition hover:border-[var(--accent)]"
           >
             <Share2 className="h-3.5 w-3.5 text-[var(--accent)]" />
-            <span>{copied ? t.inviteCopied : t.inviteTitle}</span>
+            <span>{copiedInvite ? t.inviteCopied : t.inviteTitle}</span>
           </button>
         </div>
       </footer>
