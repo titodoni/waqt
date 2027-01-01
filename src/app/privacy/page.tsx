@@ -63,6 +63,11 @@ export default function PrivacyPage() {
             sent to OpenStreetMap Overpass servers to find places nearby.
           </li>
           <li>
+            <b className="text-[var(--text)]">Quran verses and Hadith:</b> fetched at runtime from{" "}
+            <code>quranenc.com</code> and <code>hadeethenc.com</code> (no personal data is sent)
+            and cached locally on your device.
+          </li>
+          <li>
             <b className="text-[var(--text)]">Qibla:</b> calculated on the phone. Nothing is sent.
           </li>
         </ul>
